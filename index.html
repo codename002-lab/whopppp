@@ -137,13 +137,16 @@
             <span class="text-base">🔗</span>
             <div>
               <h3 class="text-xs sm:text-sm font-extrabold text-white">YouTube / Stream Auto-Fetcher (Termux Localhost)</h3>
-              <p class="text-[11px] text-zinc-400">Paste any YouTube link to download & auto-clip straight on your phone</p>
+              <p class="text-[11px] text-zinc-400">Paste any YouTube link to preview, auto-pull captions, detect topic & clip</p>
             </div>
           </div>
-          <div class="flex items-center gap-2 self-start sm:self-auto">
+          <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
             <span id="termux-status-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-zinc-800 text-zinc-400 border border-zinc-700">
               Checking localhost:3000...
             </span>
+            <button type="button" onclick="clearTermuxCache()" class="text-[11px] font-bold text-zinc-400 hover:text-amber-400 transition" title="Free phone storage">
+              🧹 Clear Cache
+            </button>
             <button type="button" onclick="openTermuxSetupModal()" class="text-[11px] font-bold text-forge-400 hover:underline">
               Setup Guide
             </button>
@@ -151,10 +154,35 @@
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2">
-          <input id="yt-link-input" type="url" placeholder="https://www.youtube.com/watch?v=..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-forge-500" />
+          <div class="relative flex-1">
+            <input id="yt-link-input" type="url" oninput="previewYoutubeLink(this.value)" onpaste="setTimeout(() => previewYoutubeLink(this.value), 10)" placeholder="https://www.youtube.com/watch?v=..." class="w-full pl-3.5 pr-9 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-forge-500" />
+            <button type="button" id="btn-clear-yt-link" onclick="clearYoutubeLink()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white text-xs flex items-center justify-center transition" title="Clear link">
+              ✕
+            </button>
+          </div>
           <button type="button" id="btn-fetch-yt" onclick="fetchYoutubeViaTermux()" class="px-4 py-2.5 rounded-xl bg-forge-600 hover:bg-forge-500 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-forge-600/20 transition shrink-0">
             ⚡ Fetch & Auto-Clip
           </button>
+        </div>
+
+        <!-- Live Link Video Preview Card (Prevents downloading the wrong video) -->
+        <div id="yt-link-preview-card" class="hidden rounded-2xl bg-zinc-950/90 border border-zinc-800 p-2.5 flex items-center gap-3">
+          <div class="relative w-28 sm:w-32 aspect-video rounded-xl overflow-hidden bg-zinc-900 border border-zinc-800 shrink-0">
+            <img id="yt-preview-thumb" src="" alt="Video thumbnail" class="w-full h-full object-cover" />
+            <span id="yt-preview-badge" class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-extrabold text-emerald-400">
+              VERIFIED
+            </span>
+          </div>
+          <div class="min-w-0 flex-1 space-y-1">
+            <p id="yt-preview-title" class="text-xs sm:text-sm font-extrabold text-white line-clamp-2 leading-snug">
+              Loading video title...
+            </p>
+            <div class="flex items-center gap-2 text-[11px] text-zinc-400">
+              <span id="yt-preview-author" class="truncate font-semibold text-zinc-300">YouTube Creator</span>
+              <span>•</span>
+              <span id="yt-preview-id" class="font-mono text-[10px] text-zinc-500">ID: ---</span>
+            </div>
+          </div>
         </div>
 
         <div id="yt-fetch-progress-box" class="hidden space-y-1.5 pt-1">
@@ -179,7 +207,7 @@
         <div class="max-w-md mx-auto space-y-2">
           <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Auto-Clip Podcasts & Streams on Your Phone</h2>
           <p class="text-xs sm:text-sm text-zinc-400">
-            Select any downloaded MP4/MOV stream or podcast video from your phone gallery, or paste a YouTube link above via Termux. ClipForge scans audio hype peaks, auto-crops to <strong class="text-zinc-200">9:16 vertical</strong>, adds bold hooks, and exports Whop-ready shorts.
+            Select any downloaded MP4/MOV stream or podcast video from your phone gallery, or paste a YouTube link above via Termux. ClipForge detects <strong class="text-zinc-200">Motivation, Business & Self-Improvement</strong> topics, writes viral hooks, crops to <strong class="text-zinc-200">9:16 vertical</strong>, and exports Whop-ready shorts.
           </p>
         </div>
 
@@ -194,16 +222,16 @@
 
         <div class="grid grid-cols-3 gap-2.5 max-w-lg mx-auto pt-3 text-left">
           <div class="p-3 rounded-2xl bg-zinc-900 border border-zinc-800/80">
-            <span class="text-forge-400 font-extrabold text-xs block">1. Hype Scan</span>
-            <span class="text-[11px] text-zinc-400">Detects loud reactions & viral peaks</span>
+            <span class="text-forge-400 font-extrabold text-xs block">1. Smart Topic</span>
+            <span class="text-[11px] text-zinc-400">Auto-hooks + YouTube captions</span>
           </div>
           <div class="p-3 rounded-2xl bg-zinc-900 border border-zinc-800/80">
-            <span class="text-forge-400 font-extrabold text-xs block">2. 9:16 Crop</span>
-            <span class="text-[11px] text-zinc-400">Blurred background or center zoom</span>
+            <span class="text-forge-400 font-extrabold text-xs block">2. 9:16 Split</span>
+            <span class="text-[11px] text-zinc-400">Dual-speaker podcast stack</span>
           </div>
           <div class="p-3 rounded-2xl bg-zinc-900 border border-zinc-800/80">
-            <span class="text-forge-400 font-extrabold text-xs block">3. Export Clip</span>
-            <span class="text-[11px] text-zinc-400">Download & upload to Whop</span>
+            <span class="text-forge-400 font-extrabold text-xs block">3. Direct Share</span>
+            <span class="text-[11px] text-zinc-400">1-tap post to TikTok & Shorts</span>
           </div>
         </div>
       </div>
@@ -217,7 +245,12 @@
             <div class="flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <span id="loaded-video-name" class="text-xs font-bold text-zinc-200 truncate block">stream_vod.mp4</span>
-                <span id="loaded-video-meta" class="text-[11px] text-zinc-400">Duration: 00:00</span>
+                <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                  <span id="loaded-video-meta" class="text-[11px] text-zinc-400">Duration: 00:00</span>
+                  <span id="detected-topic-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                    🔥 MOTIVATION
+                  </span>
+                </div>
               </div>
               <span id="render-status-pill" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
                 READY
@@ -254,7 +287,7 @@
                 </button>
               </div>
               <button onclick="fastRenderViaTermux()" id="btn-termux-fast-export" class="hidden w-full py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
-                <span>🏎️ Turbo FFmpeg MP4 Export (10x Faster via Termux)</span>
+                <span>🏎️ Turbo FFmpeg MP4 Export (Saves to Phone Gallery)</span>
               </button>
               <button onclick="batchExportAllClips()" id="btn-batch-export" class="w-full py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
                 <span>🚀 Batch Export All Top Clips (Auto-Queue)</span>
@@ -262,17 +295,22 @@
             </div>
           </div>
 
-          <!-- Framing & Caption Customization -->
+          <!-- Framing, Hook & Custom Watermark Section -->
           <div class="rounded-3xl bg-zinc-900 border border-zinc-800 p-4 space-y-3.5">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-400">Vertical Framing & Hook Overlay</h3>
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-400">Vertical Framing & Hook Overlay</h3>
+              <button type="button" onclick="autoAnalyzeActiveClipHook()" class="text-[11px] font-extrabold text-forge-400 hover:underline">
+                ✨ Auto-Write Hook
+              </button>
+            </div>
 
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Crop Layout</label>
-                <select id="opt-crop-mode" onchange="drawPreviewFrame()" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-semibold">
+                <select id="opt-crop-mode" onchange="onCropModeChange()" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-semibold">
                   <option value="blur-fill">Blurred BG + Center Fit</option>
                   <option value="center-zoom">Full-Screen Center Zoom</option>
-                  <option value="split-face">Top Zoom + Bottom Focus</option>
+                  <option value="split-face">Top Zoom + Bottom Focus (Podcast)</option>
                   <option value="auto-split">Auto Camera Split (Smart)</option>
                 </select>
               </div>
@@ -283,6 +321,30 @@
                   <option value="clean-pill">Clean Dark Pill Banner</option>
                   <option value="none">No Text Overlay</option>
                 </select>
+              </div>
+            </div>
+
+            <!-- Dual-Speaker Podcast Split Framing Fine-Tuner -->
+            <div id="split-framing-controls" class="hidden p-3 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-forge-400">🎙️ Podcast Dual-Speaker Framing</span>
+                <button type="button" onclick="resetSplitOffsets()" class="text-[10px] font-bold text-zinc-400 hover:text-white">Reset</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="flex justify-between text-[10px] text-zinc-400 mb-1">
+                    <span>Top Speaker X</span>
+                    <span id="top-x-label">0%</span>
+                  </label>
+                  <input id="opt-top-x" type="range" min="0" max="45" value="0" oninput="document.getElementById('top-x-label').textContent = this.value + '%'; drawPreviewFrame();" class="w-full accent-forge-500 h-1.5 bg-zinc-800 rounded-lg cursor-pointer" />
+                </div>
+                <div>
+                  <label class="flex justify-between text-[10px] text-zinc-400 mb-1">
+                    <span>Bottom Speaker X</span>
+                    <span id="bot-x-label">45%</span>
+                  </label>
+                  <input id="opt-bot-x" type="range" min="0" max="45" value="45" oninput="document.getElementById('bot-x-label').textContent = this.value + '%'; drawPreviewFrame();" class="w-full accent-forge-500 h-1.5 bg-zinc-800 rounded-lg cursor-pointer" />
+                </div>
               </div>
             </div>
 
@@ -314,12 +376,44 @@
               <button type="button" onclick="clearLoadedSubtitles()" class="text-zinc-400 hover:text-white font-bold ml-2">✕</button>
             </div>
 
+            <!-- Hook Headline with Shuffle Button -->
             <div>
-              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Top Hook Headline (Auto-Burned onto Video)</label>
-              <input id="opt-hook-text" type="text" oninput="updateActiveClipHook(this.value)" placeholder="e.g., HE ACTUALLY SAID THIS LIVE 😱" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-forge-500" />
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[11px] font-semibold text-zinc-400">Top Hook Headline (Auto-Burned onto Video)</label>
+                <button type="button" onclick="shuffleActiveClipHook()" class="text-[11px] font-extrabold text-amber-400 hover:text-amber-300 transition">
+                  🎲 Shuffle Hook
+                </button>
+              </div>
+              <input id="opt-hook-text" type="text" oninput="updateActiveClipHook(this.value)" placeholder="e.g., EVER SINCE I HEARD THIS EVERYTHING CHANGED 🔥" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-forge-500" />
             </div>
 
-            <div class="grid grid-cols-2 gap-2 pt-1">
+            <!-- Dedicated Custom Watermark & Multi-Account Handle Section -->
+            <div class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800/90 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="flex items-center gap-2 text-xs font-extrabold text-white cursor-pointer">
+                  <input id="opt-watermark" type="checkbox" checked onchange="saveWatermarkPrefs(); drawPreviewFrame();" class="rounded accent-forge-500 w-4 h-4" />
+                  <span>🏷️ Custom Watermark / @Handle</span>
+                </label>
+                <button type="button" onclick="saveCurrentWatermarkPreset()" class="text-[11px] font-bold text-forge-400 hover:underline">
+                  + Save Preset
+                </button>
+              </div>
+
+              <div class="grid grid-cols-12 gap-2">
+                <input id="opt-watermark-text" type="text" value="@whopclips.daily" oninput="saveWatermarkPrefs(); drawPreviewFrame();" placeholder="@yourpage or Brand Name" class="col-span-7 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-forge-500" />
+                <select id="opt-watermark-pos" onchange="saveWatermarkPrefs(); drawPreviewFrame();" class="col-span-5 px-2.5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-[11px] font-semibold text-zinc-300">
+                  <option value="bottom">Bottom Center</option>
+                  <option value="top">Below Hook</option>
+                  <option value="center">Middle Subtle</option>
+                </select>
+              </div>
+
+              <!-- Quick-Tap Saved Account Handle Pills -->
+              <div id="watermark-presets-bar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+            </div>
+
+            <!-- Enhancement Toggles -->
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
               <label class="flex items-center gap-2 text-xs font-semibold text-zinc-300 cursor-pointer">
                 <input id="opt-skip-silence" type="checkbox" checked onchange="drawWaveform()" class="rounded accent-forge-500 w-4 h-4" />
                 <span>Remove Dead Air</span>
@@ -333,8 +427,8 @@
                 <span>Retention Bar</span>
               </label>
               <label class="flex items-center gap-2 text-xs font-semibold text-zinc-300 cursor-pointer">
-                <input id="opt-watermark" type="checkbox" onchange="drawPreviewFrame()" class="rounded accent-forge-500 w-4 h-4" />
-                <span>Add @Handle Tag</span>
+                <input id="opt-safe-zone" type="checkbox" onchange="drawPreviewFrame()" class="rounded accent-forge-500 w-4 h-4" />
+                <span>TikTok Safe-Zone</span>
               </label>
               <button type="button" onclick="openManualScriptModal()" class="col-span-2 text-left text-xs font-bold text-forge-400 hover:underline pt-0.5">
                 ✍️ Paste / Edit Spoken Captions (Karaoke Word-Highlight)
@@ -350,8 +444,8 @@
           <div class="rounded-3xl bg-zinc-900 border border-zinc-800 p-4 sm:p-5 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 class="text-base sm:text-lg font-extrabold tracking-tight">AI Viral Peak Detector</h2>
-                <p class="text-xs text-zinc-400">Scans audio spikes & pacing to slice best moments automatically</p>
+                <h2 class="text-base sm:text-lg font-extrabold tracking-tight">AI Viral Peak & Topic Detector</h2>
+                <p class="text-xs text-zinc-400">Scans audio spikes & spoken words to auto-detect Motivation, Business & Self-Improvement</p>
               </div>
               <button onclick="runAutoClipScan()" id="btn-rescan" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-forge-400 border border-forge-500/30 transition shrink-0">
                 🔄 Re-Scan Peaks
@@ -378,11 +472,13 @@
                 </select>
               </div>
               <div class="col-span-2 sm:col-span-1">
-                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Niche Preset</label>
-                <select id="scan-niche" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-semibold">
-                  <option value="podcast">Podcast / Finance</option>
-                  <option value="streamer">Streamer / Reaction</option>
-                  <option value="motivation">Motivation / Mindset</option>
+                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Topic / Niche Mode</label>
+                <select id="scan-niche" onchange="runAutoClipScan()" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-semibold">
+                  <option value="auto" selected>✨ Auto-Detect Topic</option>
+                  <option value="motivation">🔥 Motivation / Mindset</option>
+                  <option value="business">💸 Business / Money</option>
+                  <option value="selfimprovement">🧠 Self-Improvement</option>
+                  <option value="streamer">🎮 Streamer / Reaction</option>
                 </select>
               </div>
             </div>
@@ -438,7 +534,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 class="text-xl font-extrabold tracking-tight">Ready-to-Upload Shorts</h2>
-          <p class="text-xs text-zinc-400">Download your rendered 9:16 clips and submit links to Whop Content Rewards</p>
+          <p class="text-xs text-zinc-400">Share directly to TikTok, Reels & YouTube Shorts or download MP4 to your gallery</p>
         </div>
         <button onclick="switchTab('studio')" class="bg-zinc-800 hover:bg-zinc-700 text-xs font-bold px-4 py-2.5 rounded-xl self-start">
           + Create More Clips
@@ -449,7 +545,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 3: WHOP CAMPAIGN & RPM EARNINGS TRACKER                         -->
+    <!-- TAB 3: WHOP CAMPAIGNS & RPM EARNINGS TRACKER                         -->
     <!-- =================================================================== -->
     <section id="tab-whop" class="hidden space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -510,11 +606,16 @@
   <script>
     /**
      * ClipForge AI — Mobile-First Whop Auto-Clipper Studio
-     * Uses Web Audio API peak detection + HTML5 Canvas 9:16 vertical rendering + MediaRecorder export
-     * Plus optional Termux localhost:3000 YouTube fetcher & Turbo FFmpeg renderer.
+     * Features:
+     * - Instant YouTube Link Thumbnail/Title Previewer
+     * - Smart Topic Detection (Motivation, Business/Money, Self-Improvement) + Viral Hook Generator
+     * - Custom Watermark / @Handle Input & Saved Account Presets
+     * - Dual-Speaker Podcast Top/Bottom Split + Framing Sliders + TikTok Safe-Zone Grid
+     * - Direct Android/iOS Share Sheet (navigator.share) for 1-Tap TikTok/Shorts Posting
      */
 
     const WHOP_STORAGE_KEY = 'clipforge_whop_campaigns_v1';
+    const WATERMARK_PREFS_KEY = 'clipforge_watermark_prefs_v1';
     const TERMUX_BASE_URL = 'http://localhost:3000';
 
     let currentTab = 'studio';
@@ -535,18 +636,60 @@
     let isBatchExporting = false;
     let termuxOnline = false;
     let activeTermuxJobId = null;
+    let lastPreviewedVideoId = null;
+    let currentVideoTitle = '';
     let whopCampaigns = [];
 
+    let watermarkPresets = ['@whopclips.daily', '@mindset.vault', '@wealth.decoded', '@daily.discipline'];
+
+    const TOPIC_KEYWORDS = {
+      motivation: [
+        'discipline', 'grind', 'pain', 'sacrifice', 'excuse', 'quit', 'mindset', 'focus',
+        'hard work', 'success', 'winner', 'failure', 'fear', 'confidence', 'dream', 'hustle',
+        'strength', 'motivation', 'overcome', 'never give up', 'unstoppable', 'mental'
+      ],
+      business: [
+        'money', 'business', 'client', 'agency', 'profit', 'sales', 'income', 'rich', 'wealth',
+        'invest', 'cash', 'marketing', 'brand', 'entrepreneur', 'startup', 'million', 'revenue',
+        'sell', 'offer', 'customer', 'broke', 'finance', 'dollar', 'price'
+      ],
+      selfimprovement: [
+        'habit', 'dopamine', 'routine', 'brain', 'morning', 'sleep', 'health', 'learn',
+        'book', 'skill', 'social', 'anxiety', 'attention', 'phone', 'diet', 'gym', 'workout',
+        'improve', 'growth', 'better', 'life', 'energy', 'productivity', 'meditation'
+      ]
+    };
+
     const HOOK_TEMPLATES = {
-      podcast: [
-        "NOBODY TALKS ABOUT THIS 🤯",
-        "THE BRUTAL TRUTH ABOUT MONEY 💸",
-        "WAIT UNTIL HE EXPLAINS THIS...",
-        "THIS CHANGED EVERYTHING 🔥",
-        "99% OF PEOPLE MISS THIS RULE ⚠️",
-        "LISTEN CLOSELY TO THIS PART 👀",
+      motivation: [
+        "EVER SINCE I HEARD THIS EVERYTHING CHANGED 🔥",
+        "LOCK IN FOR THE NEXT 6 MONTHS 🔒",
+        "STOP MAKING EXCUSES TODAY ⚡",
+        "DISCIPLINE BEATS MOTIVATION 💯",
+        "YOUR FUTURE SELF IS WATCHING 👀",
+        "WAKE UP AND HEAR THIS 🔥",
+        "SACRIFICE NOW, SHINE LATER 🏆",
+        "READ THIS BEFORE YOU QUIT 🚀"
+      ],
+      business: [
         "WHY MOST PEOPLE STAY BROKE 📉",
-        "PURE VALUE IN 25 SECONDS 🎯"
+        "THE BRUTAL TRUTH ABOUT MONEY 💸",
+        "THIS BUSINESS RULE CHANGED MY LIFE 🤯",
+        "99% OF PEOPLE MISS THIS MONEY SECRET ⚠️",
+        "HOW TO MAKE MORE IN 30 DAYS 💰",
+        "NOBODY TEACHES THIS ABOUT WEALTH 🎯",
+        "STOP TRADING TIME FOR MONEY ⏳",
+        "PURE BUSINESS VALUE IN 25 SECONDS 🔥"
+      ],
+      selfimprovement: [
+        "DO THIS FOR 30 DAYS AND WATCH YOUR LIFE CHANGE 🧠",
+        "THIS HABIT IS DESTROYING YOUR FOCUS ⚠️",
+        "HOW TO REWIRE YOUR BRAIN FAST ⚡",
+        "5 MINUTES THAT WILL FIX YOUR ROUTINE ✨",
+        "NOBODY TALKS ABOUT THIS DAILY HABIT 👀",
+        "UPGRADE YOUR MINDSET IMMEDIATELY 📈",
+        "ONCE YOU LEARN THIS, YOU CAN'T UNSEE IT 💡",
+        "THE QUIET HABIT OF HIGH PERFORMERS 🏆"
       ],
       streamer: [
         "HE LOST HIS MIND LIVE 💀",
@@ -557,17 +700,14 @@
         "CLIP OF THE YEAR RIGHT HERE 🔥",
         "NO WAY THIS JUST HAPPENED 🚨",
         "INSTANT REGRET ON LIVE STREAM 💀"
-      ],
-      motivation: [
-        "LOCK IN FOR THE NEXT 6 MONTHS 🔒",
-        "STOP MAKING EXCUSES TODAY ⚡",
-        "DISCIPLINE BEATS MOTIVATION 💯",
-        "YOUR FUTURE SELF IS WATCHING 👀",
-        "WAKE UP AND HEAR THIS 🔥",
-        "HOW WINNERS THINK DIFFERENTLY 🧠",
-        "SACRIFICE NOW, SHINE LATER 🏆",
-        "READ THIS BEFORE YOU QUIT 🚀"
       ]
+    };
+
+    const TOPIC_META = {
+      motivation: { label: '🔥 MOTIVATION', hashtags: '#motivation #mindset #discipline #quotes #fyp' },
+      business: { label: '💸 BUSINESS', hashtags: '#business #money #entrepreneur #wealth #fyp' },
+      selfimprovement: { label: '🧠 SELF-IMPROVEMENT', hashtags: '#selfimprovement #habits #growth #mindset #fyp' },
+      streamer: { label: '🎮 STREAM / VIRAL', hashtags: '#clips #viral #podcast #reaction #fyp' }
     };
 
     function formatTime(sec) {
@@ -645,7 +785,155 @@
     }
 
     // =========================================================================
-    // SUBTITLES (.SRT / MANUAL PASTE / LIVE SPEECH) & DEAD AIR HELPERS
+    // CUSTOM WATERMARK & SAVED ACCOUNT PRESETS
+    // =========================================================================
+    function loadWatermarkPrefs() {
+      try {
+        const raw = localStorage.getItem(WATERMARK_PREFS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.enabled === 'boolean') document.getElementById('opt-watermark').checked = parsed.enabled;
+          if (parsed.text) document.getElementById('opt-watermark-text').value = parsed.text;
+          if (parsed.pos) document.getElementById('opt-watermark-pos').value = parsed.pos;
+          if (Array.isArray(parsed.presets) && parsed.presets.length > 0) watermarkPresets = parsed.presets;
+        }
+      } catch (e) {}
+      renderWatermarkPresets();
+    }
+
+    function saveWatermarkPrefs() {
+      try {
+        localStorage.setItem(WATERMARK_PREFS_KEY, JSON.stringify({
+          enabled: document.getElementById('opt-watermark').checked,
+          text: document.getElementById('opt-watermark-text').value,
+          pos: document.getElementById('opt-watermark-pos').value,
+          presets: watermarkPresets
+        }));
+      } catch (e) {}
+    }
+
+    function saveCurrentWatermarkPreset() {
+      const val = (document.getElementById('opt-watermark-text').value || '').trim();
+      if (!val) {
+        showToast('Type a @handle or watermark first!', 'error');
+        return;
+      }
+      if (!watermarkPresets.includes(val)) {
+        watermarkPresets.unshift(val);
+        if (watermarkPresets.length > 8) watermarkPresets.pop();
+      }
+      document.getElementById('opt-watermark').checked = true;
+      saveWatermarkPrefs();
+      renderWatermarkPresets();
+      drawPreviewFrame();
+      showToast(`Saved "${val}" preset!`, 'success');
+    }
+
+    function applyWatermarkPreset(val) {
+      document.getElementById('opt-watermark-text').value = val;
+      document.getElementById('opt-watermark').checked = true;
+      saveWatermarkPrefs();
+      renderWatermarkPresets();
+      drawPreviewFrame();
+    }
+
+    function renderWatermarkPresets() {
+      const bar = document.getElementById('watermark-presets-bar');
+      if (!bar) return;
+      const currentVal = (document.getElementById('opt-watermark-text')?.value || '').trim();
+      bar.innerHTML = watermarkPresets.map(tag => {
+        const active = tag === currentVal;
+        return `
+          <button type="button" onclick="applyWatermarkPreset('${escapeHTML(tag)}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap transition ${
+            active
+              ? 'bg-forge-600 text-white'
+              : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-400 border border-zinc-800'
+          }">
+            ${escapeHTML(tag)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // SMART TOPIC DETECTOR (MOTIVATION / BUSINESS / SELF-IMPROVEMENT) & HOOKS
+    // =========================================================================
+    function classifyTextTopic(textSample) {
+      const manualNiche = document.getElementById('scan-niche')?.value || 'auto';
+      if (manualNiche !== 'auto') return manualNiche;
+
+      const lower = (textSample || '').toLowerCase();
+      const scores = { motivation: 0, business: 0, selfimprovement: 0 };
+
+      for (const [topic, words] of Object.entries(TOPIC_KEYWORDS)) {
+        for (const w of words) {
+          if (lower.includes(w)) scores[topic] += 1;
+        }
+      }
+
+      let bestTopic = 'motivation';
+      let maxScore = 0;
+      for (const [topic, sc] of Object.entries(scores)) {
+        if (sc > maxScore) {
+          maxScore = sc;
+          bestTopic = topic;
+        }
+      }
+      return bestTopic;
+    }
+
+    function getTranscriptSnippetInRange(startSec, endSec) {
+      if (parsedSubtitles.length === 0) return currentVideoTitle || '';
+      const cues = parsedSubtitles.filter(c => c.end >= startSec && c.start <= endSec);
+      return cues.map(c => c.text).join(' ');
+    }
+
+    function generateSmartHookForClip(startSec, endSec, idx = 0) {
+      const snippet = getTranscriptSnippetInRange(startSec, endSec);
+      const combinedContext = `${currentVideoTitle} ${snippet}`;
+      const topic = classifyTextTopic(combinedContext);
+      const templates = HOOK_TEMPLATES[topic] || HOOK_TEMPLATES.motivation;
+
+      // Update topic badge in UI
+      const badge = document.getElementById('detected-topic-badge');
+      if (badge && TOPIC_META[topic]) {
+        badge.textContent = TOPIC_META[topic].label;
+        badge.classList.remove('hidden');
+      }
+
+      return {
+        topic,
+        hookText: templates[idx % templates.length]
+      };
+    }
+
+    function autoAnalyzeActiveClipHook() {
+      const clip = detectedClips.find(c => c.id === activeClipId);
+      if (!clip) return;
+      const result = generateSmartHookForClip(clip.startSec, clip.endSec, Math.floor(Math.random() * 8));
+      clip.topic = result.topic;
+      clip.hookText = result.hookText;
+      document.getElementById('opt-hook-text').value = clip.hookText;
+      renderDetectedClips();
+      drawPreviewFrame();
+      showToast(`Detected ${TOPIC_META[result.topic]?.label || 'Topic'} hook!`, 'success');
+    }
+
+    function shuffleActiveClipHook() {
+      const clip = detectedClips.find(c => c.id === activeClipId);
+      if (!clip) return;
+      const topic = clip.topic || classifyTextTopic(`${currentVideoTitle} ${getTranscriptSnippetInRange(clip.startSec, clip.endSec)}`);
+      const pool = HOOK_TEMPLATES[topic] || HOOK_TEMPLATES.motivation;
+      const currentIdx = pool.indexOf(clip.hookText);
+      const nextHook = pool[(currentIdx + 1) % pool.length];
+      clip.hookText = nextHook;
+      document.getElementById('opt-hook-text').value = nextHook;
+      renderDetectedClips();
+      drawPreviewFrame();
+    }
+
+    // =========================================================================
+    // SUBTITLES (.SRT / .VTT / AUTO-YOUTUBE TRANSCRIPT / LIVE SPEECH)
     // =========================================================================
     function parseSrtTimeToSeconds(ts) {
       const clean = ts.trim().replace(',', '.');
@@ -659,29 +947,38 @@
       return parseFloat(clean) || 0;
     }
 
+    function parseSubtitleTextToCues(rawText) {
+      const blocks = String(rawText || '').split(/\r?\n\r?\n/);
+      const cues = [];
+      for (const blk of blocks) {
+        const lines = blk.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const timeLineIdx = lines.findIndex(l => l.includes('-->'));
+        if (timeLineIdx !== -1) {
+          const [sRaw, eRaw] = lines[timeLineIdx].split('-->');
+          const captionText = lines
+            .slice(timeLineIdx + 1)
+            .join(' ')
+            .replace(/<[^>]+>/g, '')
+            .replace(/\[[^\]]+\]/g, '')
+            .trim();
+          if (captionText && (!cues.length || cues[cues.length - 1].text !== captionText)) {
+            cues.push({
+              start: parseSrtTimeToSeconds(sRaw),
+              end: parseSrtTimeToSeconds(eRaw.split(' ')[0]),
+              text: captionText
+            });
+          }
+        }
+      }
+      return cues;
+    }
+
     function handleSrtUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        const text = String(reader.result || '');
-        const blocks = text.split(/\r?\n\r?\n/);
-        const cues = [];
-        for (const blk of blocks) {
-          const lines = blk.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-          const timeLineIdx = lines.findIndex(l => l.includes('-->'));
-          if (timeLineIdx !== -1) {
-            const [sRaw, eRaw] = lines[timeLineIdx].split('-->');
-            const captionText = lines.slice(timeLineIdx + 1).join(' ').replace(/<[^>]+>/g, '').trim();
-            if (captionText) {
-              cues.push({
-                start: parseSrtTimeToSeconds(sRaw),
-                end: parseSrtTimeToSeconds(eRaw),
-                text: captionText
-              });
-            }
-          }
-        }
+        const cues = parseSubtitleTextToCues(reader.result);
         parsedSubtitles = cues;
         const bar = document.getElementById('srt-status-bar');
         const txt = document.getElementById('srt-status-text');
@@ -797,7 +1094,97 @@
     }
 
     // =========================================================================
-    // TERMUX LOCALHOST WORKER BRIDGE (YOUTUBE LINK & TURBO FFMPEG)
+    // YOUTUBE LINK INSTANT THUMBNAIL & TITLE PREVIEWER
+    // =========================================================================
+    function extractYoutubeVideoId(url) {
+      if (!url) return null;
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/,
+        /[?&]v=([a-zA-Z0-9_-]{11})/
+      ];
+      for (const re of patterns) {
+        const match = url.match(re);
+        if (match && match[1]) return match[1];
+      }
+      return null;
+    }
+
+    function clearYoutubeLink() {
+      const input = document.getElementById('yt-link-input');
+      if (input) input.value = '';
+      lastPreviewedVideoId = null;
+      document.getElementById('btn-clear-yt-link')?.classList.add('hidden');
+      document.getElementById('yt-link-preview-card')?.classList.add('hidden');
+    }
+
+    async function previewYoutubeLink(rawUrl) {
+      const url = (rawUrl || '').trim();
+      const clearBtn = document.getElementById('btn-clear-yt-link');
+      const card = document.getElementById('yt-link-preview-card');
+
+      if (!url) {
+        clearBtn?.classList.add('hidden');
+        card?.classList.add('hidden');
+        lastPreviewedVideoId = null;
+        return;
+      }
+
+      clearBtn?.classList.remove('hidden');
+      const videoId = extractYoutubeVideoId(url);
+
+      if (!videoId) {
+        card?.classList.add('hidden');
+        lastPreviewedVideoId = null;
+        return;
+      }
+
+      if (videoId === lastPreviewedVideoId && !card.classList.contains('hidden')) {
+        return;
+      }
+      lastPreviewedVideoId = videoId;
+
+      const thumbEl = document.getElementById('yt-preview-thumb');
+      const titleEl = document.getElementById('yt-preview-title');
+      const authorEl = document.getElementById('yt-preview-author');
+      const idEl = document.getElementById('yt-preview-id');
+      const badgeEl = document.getElementById('yt-preview-badge');
+
+      thumbEl.src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+      titleEl.textContent = 'Checking YouTube video details...';
+      authorEl.textContent = 'YouTube';
+      idEl.textContent = `ID: ${videoId}`;
+      badgeEl.textContent = 'CHECKING';
+      badgeEl.className = 'absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-extrabold text-amber-400';
+      card.classList.remove('hidden');
+
+      try {
+        const canonicalUrl = `https://www.youtube.com/watch?v=${videoId}`;
+        const oembedRes = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(canonicalUrl)}&format=json`);
+        if (lastPreviewedVideoId !== videoId) return;
+
+        if (oembedRes.ok) {
+          const info = await oembedRes.json();
+          titleEl.textContent = info.title || `YouTube Video (${videoId})`;
+          authorEl.textContent = info.author_name || 'YouTube Creator';
+          currentVideoTitle = info.title || '';
+          if (info.thumbnail_url) thumbEl.src = info.thumbnail_url;
+          badgeEl.textContent = 'VERIFIED';
+          badgeEl.className = 'absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-extrabold text-emerald-400';
+        } else {
+          titleEl.textContent = 'Video unavailable or private — double-check your link';
+          badgeEl.textContent = 'CHECK LINK';
+          badgeEl.className = 'absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-red-600/90 text-[9px] font-extrabold text-white';
+        }
+      } catch (e) {
+        if (lastPreviewedVideoId !== videoId) return;
+        titleEl.textContent = `YouTube Video (${videoId})`;
+        badgeEl.textContent = 'READY';
+        badgeEl.className = 'absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-extrabold text-emerald-400';
+      }
+    }
+
+    // =========================================================================
+    // TERMUX LOCALHOST WORKER BRIDGE (YOUTUBE LINK, SUBTITLES & TURBO FFMPEG)
     // =========================================================================
     async function checkTermuxHealth() {
       const badge = document.getElementById('termux-status-badge');
@@ -827,6 +1214,20 @@
       return false;
     }
 
+    async function clearTermuxCache() {
+      if (!termuxOnline) {
+        showToast('Termux worker is offline.', 'error');
+        return;
+      }
+      try {
+        const res = await fetch(`${TERMUX_BASE_URL}/api/clear-cache`, { method: 'POST' });
+        const data = await res.json();
+        showToast(data.message || 'Cache cleared!', 'success');
+      } catch (e) {
+        showToast('Could not clear cache.', 'error');
+      }
+    }
+
     function openTermuxSetupModal() {
       openModal(`
         <div class="flex items-center justify-between mb-3">
@@ -839,9 +1240,11 @@
             <div>pkg update && pkg upgrade -y</div>
             <div>pkg install nodejs python ffmpeg -y</div>
             <div>pip install -U yt-dlp</div>
-            <div>node ~/termux-worker.js</div>
+            <div>termux-setup-storage</div>
+            <div>termux-wake-lock</div>
+            <div>while true; do node ~/termux-worker.js; sleep 1; done</div>
           </div>
-          <p class="text-zinc-400">1. Install <strong>Termux</strong> from GitHub Releases.<br/>2. Run <code>node ~/termux-worker.js</code> inside Termux.<br/>3. Keep Termux open in the background and paste any YouTube URL here!</p>
+          <p class="text-zinc-400">1. Tap <strong>Acquire wakelock</strong> in Termux notification so Android never pauses downloads.<br/>2. Run <code>termux-setup-storage</code> once so Turbo FFmpeg saves clips straight into your phone's <strong>Downloads/ClipForge</strong> folder!</p>
           <button type="button" onclick="checkTermuxHealth(); closeModal();" class="w-full py-3 rounded-xl bg-forge-600 text-white font-extrabold">
             Re-Check localhost:3000 Connection
           </button>
@@ -902,7 +1305,18 @@
               btn.disabled = false;
               btn.textContent = '⚡ Fetch & Auto-Clip';
               activeTermuxJobId = jobId;
-              await loadRemoteTermuxVideo(job.videoUrl, job.title || 'YouTube VOD');
+
+              // If Termux pulled YouTube's built-in subtitles, parse them automatically!
+              if (job.subtitleText) {
+                const cues = parseSubtitleTextToCues(job.subtitleText);
+                if (cues.length > 0) {
+                  parsedSubtitles = cues;
+                  document.getElementById('srt-status-bar').classList.remove('hidden');
+                  document.getElementById('srt-status-text').textContent = `Auto-loaded ${cues.length} YouTube captions`;
+                }
+              }
+
+              await loadRemoteTermuxVideo(job.videoUrl, job.title || currentVideoTitle || 'YouTube VOD');
             } else if (job.status === 'error') {
               clearInterval(pollTimer);
               btn.disabled = false;
@@ -925,6 +1339,7 @@
     async function loadRemoteTermuxVideo(videoUrl, title) {
       stopPreviewPlay();
       isSyntheticDemo = false;
+      currentVideoTitle = title;
 
       const video = document.getElementById('source-video');
       video.crossOrigin = 'anonymous';
@@ -946,7 +1361,7 @@
       });
 
       videoDuration = isFinite(video.duration) && video.duration > 0 ? video.duration : 60;
-      document.getElementById('loaded-video-meta').textContent = `Duration: ${formatTime(videoDuration)} • Termux Localhost`;
+      document.getElementById('loaded-video-meta').textContent = `Duration: ${formatTime(videoDuration)} • Termux HD`;
 
       waveformPeaks = Array.from({ length: 120 }, (_, i) => {
         const wave = Math.abs(Math.sin(i * 0.29) * 0.65 + Math.cos(i * 0.77) * 0.35);
@@ -978,6 +1393,8 @@
             startSec: clip.startSec,
             endSec: clip.endSec,
             cropMode: document.getElementById('opt-crop-mode').value,
+            topX: Number(document.getElementById('opt-top-x')?.value || 0),
+            botX: Number(document.getElementById('opt-bot-x')?.value || 45),
             hookText: clip.hookText
           })
         });
@@ -988,20 +1405,22 @@
           id: 'exp_' + Date.now(),
           title: clip.title + ' (FFmpeg MP4)',
           hookText: clip.hookText,
+          topic: clip.topic || 'motivation',
           duration: Math.round(clip.endSec - clip.startSec),
           sizeMB: data.sizeMB || '2.5',
           url: data.downloadUrl,
+          savedToGallery: Boolean(data.savedToGallery),
           filename: data.filename || `whop-clip-${Date.now()}.mp4`,
           createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         });
         updateExportBadges();
-        showToast('Turbo FFmpeg .MP4 rendered in seconds!', 'success');
+        showToast(data.savedToGallery ? 'Saved straight to Phone Gallery & Exports!' : 'Turbo FFmpeg .MP4 rendered!', 'success');
         switchTab('exports');
       } catch (err) {
         showToast(err.message, 'error');
       } finally {
         btn.disabled = false;
-        btn.textContent = '🏎️ Turbo FFmpeg MP4 Export (10x Faster via Termux)';
+        btn.textContent = '🏎️ Turbo FFmpeg MP4 Export (Saves to Phone Gallery)';
       }
     }
 
@@ -1015,6 +1434,7 @@
       stopPreviewPlay();
       isSyntheticDemo = false;
       activeTermuxJobId = null;
+      currentVideoTitle = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
       document.getElementById('btn-termux-fast-export').classList.add('hidden');
 
       if (activeObjectUrl) {
@@ -1052,7 +1472,6 @@
     async function extractAudioPeaks(file) {
       const bins = 120;
       try {
-        // Decode audio track directly for files under 120MB to keep phone RAM safe
         if (file.size <= 120 * 1024 * 1024 && (window.AudioContext || window.webkitAudioContext)) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           const audioCtx = new AudioCtx();
@@ -1078,7 +1497,6 @@
         console.warn('AudioContext decode fallback used:', err);
       }
 
-      // Fallback energetic curve for very large VOD files
       waveformPeaks = Array.from({ length: bins }, (_, i) => {
         const wave = Math.abs(Math.sin(i * 0.27) * 0.65 + Math.cos(i * 0.71) * 0.35);
         return Math.min(1, Math.max(0.12, wave));
@@ -1090,6 +1508,7 @@
       stopPreviewPlay();
       isSyntheticDemo = true;
       videoDuration = 150;
+      currentVideoTitle = 'Podcast Motivation & Discipline Mindset Ep 42';
 
       document.getElementById('loaded-video-name').textContent = 'whop_creator_podcast_ep42.mp4 (Demo)';
       document.getElementById('loaded-video-meta').textContent = 'Duration: 02:30 • Built-In Test Stream';
@@ -1113,8 +1532,6 @@
 
       const targetDur = Math.min(videoDuration, parseInt(document.getElementById('scan-duration').value, 10) || 25);
       const maxClips = parseInt(document.getElementById('scan-count').value, 10) || 5;
-      const niche = document.getElementById('scan-niche').value || 'podcast';
-      const hooks = HOOK_TEMPLATES[niche] || HOOK_TEMPLATES.podcast;
 
       const bins = waveformPeaks.length || 120;
       const secPerBin = videoDuration / bins;
@@ -1149,23 +1566,29 @@
       }
 
       chosen.sort((a, b) => a.startSec - b.startSec);
-      detectedClips = chosen.map((c, idx) => ({
-        id: 'clip_' + Date.now() + '_' + idx,
-        title: `Viral Clip #${idx + 1}`,
-        startSec: c.startSec,
-        endSec: c.endSec,
-        viralScore: Math.max(74, c.viralScore),
-        hookText: hooks[idx % hooks.length]
-      }));
+      detectedClips = chosen.map((c, idx) => {
+        const smart = generateSmartHookForClip(c.startSec, c.endSec, idx);
+        return {
+          id: 'clip_' + Date.now() + '_' + idx,
+          title: `Viral Clip #${idx + 1}`,
+          startSec: c.startSec,
+          endSec: c.endSec,
+          viralScore: Math.max(74, c.viralScore),
+          topic: smart.topic,
+          hookText: smart.hookText
+        };
+      });
 
       if (detectedClips.length === 0) {
+        const smart = generateSmartHookForClip(0, Math.min(videoDuration, targetDur), 0);
         detectedClips = [{
           id: 'clip_' + Date.now(),
           title: 'Viral Clip #1',
           startSec: 0,
           endSec: Math.min(videoDuration, targetDur),
           viralScore: 88,
-          hookText: hooks[0]
+          topic: smart.topic,
+          hookText: smart.hookText
         }];
       }
 
@@ -1178,13 +1601,15 @@
       const targetDur = parseInt(document.getElementById('scan-duration').value, 10) || 25;
       const start = isSyntheticDemo ? 15 : (video.currentTime || 0);
       const end = Math.min(videoDuration, start + targetDur);
+      const smart = generateSmartHookForClip(start, end, detectedClips.length);
       const newClip = {
         id: 'clip_' + Date.now(),
         title: `Custom Clip #${detectedClips.length + 1}`,
         startSec: Number(start.toFixed(1)),
         endSec: Number(end.toFixed(1)),
         viralScore: 91,
-        hookText: 'WATCH THIS PART 🔥'
+        topic: smart.topic,
+        hookText: smart.hookText
       };
       detectedClips.push(newClip);
       selectClip(newClip.id);
@@ -1201,6 +1626,12 @@
       document.getElementById('trim-start-input').value = clip.startSec;
       document.getElementById('trim-end-input').value = clip.endSec;
       updateTrimBadge(clip);
+
+      const badge = document.getElementById('detected-topic-badge');
+      if (badge && clip.topic && TOPIC_META[clip.topic]) {
+        badge.textContent = TOPIC_META[clip.topic].label;
+        badge.classList.remove('hidden');
+      }
 
       const video = document.getElementById('source-video');
       if (!isSyntheticDemo && video.readyState >= 1) {
@@ -1243,6 +1674,7 @@
       container.innerHTML = detectedClips.map(c => {
         const active = c.id === activeClipId;
         const dur = Math.max(1, Math.round(c.endSec - c.startSec));
+        const topicTag = TOPIC_META[c.topic]?.label || '';
         return `
           <div onclick="selectClip('${c.id}')" class="cursor-pointer rounded-2xl p-3.5 border transition flex items-center justify-between gap-3 ${
             active
@@ -1253,8 +1685,9 @@
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-extrabold text-xs sm:text-sm ${active ? 'text-forge-400' : 'text-white'}">${escapeHTML(c.title)}</span>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                  🔥 ${c.viralScore}% Viral Score
+                  🔥 ${c.viralScore}% Viral
                 </span>
+                ${topicTag ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">${topicTag}</span>` : ''}
                 <span class="text-[11px] text-zinc-400">${formatTime(c.startSec)} - ${formatTime(c.endSec)} (${dur}s)</span>
               </div>
               <p class="text-xs text-zinc-300 truncate">Hook: "${escapeHTML(c.hookText)}"</p>
@@ -1268,8 +1701,25 @@
     }
 
     // =========================================================================
-    // WAVEFORM & 9:16 VERTICAL CANVAS RENDERER
+    // CROP LAYOUT & WAVEFORM & 9:16 VERTICAL CANVAS RENDERER
     // =========================================================================
+    function onCropModeChange() {
+      const mode = document.getElementById('opt-crop-mode').value;
+      const splitControls = document.getElementById('split-framing-controls');
+      if (splitControls) {
+        splitControls.classList.toggle('hidden', mode !== 'split-face' && mode !== 'auto-split');
+      }
+      drawPreviewFrame();
+    }
+
+    function resetSplitOffsets() {
+      document.getElementById('opt-top-x').value = 0;
+      document.getElementById('top-x-label').textContent = '0%';
+      document.getElementById('opt-bot-x').value = 45;
+      document.getElementById('bot-x-label').textContent = '45%';
+      drawPreviewFrame();
+    }
+
     function drawWaveform() {
       const canvas = document.getElementById('waveform-canvas');
       if (!canvas) return;
@@ -1336,13 +1786,18 @@
       const clip = detectedClips.find(c => c.id === activeClipId) || {
         startSec: 0,
         endSec: 25,
-        hookText: 'WATCH THIS CLIP 🔥'
+        hookText: 'EVER SINCE I HEARD THIS EVERYTHING CHANGED 🔥'
       };
       const cropMode = document.getElementById('opt-crop-mode').value;
       const captionStyle = document.getElementById('opt-caption-style').value;
       const showBar = document.getElementById('opt-progress-bar').checked;
       const showWatermark = document.getElementById('opt-watermark').checked;
+      const watermarkText = (document.getElementById('opt-watermark-text')?.value || '').trim();
+      const watermarkPos = document.getElementById('opt-watermark-pos')?.value || 'bottom';
+      const showSafeZone = document.getElementById('opt-safe-zone')?.checked;
       const zoomPunchEnabled = document.getElementById('opt-zoom-punch')?.checked;
+      const topXRatio = (Number(document.getElementById('opt-top-x')?.value || 0)) / 100;
+      const botXRatio = (Number(document.getElementById('opt-bot-x')?.value || 45)) / 100;
 
       const video = document.getElementById('source-video');
       const currentT = demoTimeOverride !== null
@@ -1388,8 +1843,11 @@
           }
           ctx.drawImage(video, sx, sy, sw, sh, 0, 0, W, H);
         } else if (effectiveCrop === 'split-face') {
-          ctx.drawImage(video, 0, 0, vw * 0.55, vh, 0, 0, W, H / 2);
-          ctx.drawImage(video, vw * 0.45, 0, vw * 0.55, vh, 0, H / 2, W, H / 2);
+          const sliceW = vw * 0.55;
+          const topSx = Math.min(vw - sliceW, Math.max(0, vw * topXRatio));
+          const botSx = Math.min(vw - sliceW, Math.max(0, vw * botXRatio));
+          ctx.drawImage(video, topSx, 0, sliceW, vh, 0, 0, W, H / 2);
+          ctx.drawImage(video, botSx, 0, sliceW, vh, 0, H / 2, W, H / 2);
           ctx.fillStyle = '#ff5724';
           ctx.fillRect(0, H / 2 - 2, W, 4);
         } else {
@@ -1428,6 +1886,7 @@
 
       // Burned-in Top Hook Headline
       const hook = (clip.hookText || '').trim();
+      let hookBottomY = 140;
       if (hook && captionStyle !== 'none') {
         ctx.save();
         ctx.textAlign = 'center';
@@ -1449,6 +1908,7 @@
 
         const startY = 135;
         const lineHeight = 40;
+        hookBottomY = startY + lines.length * lineHeight;
 
         if (captionStyle === 'clean-pill') {
           const boxH = lines.length * lineHeight + 28;
@@ -1490,8 +1950,8 @@
         } else {
           const fallbackCaptions = [
             "WAIT FOR IT...",
-            "THIS IS INSANE 🔥",
-            "LISTEN TO THIS 👇",
+            "THIS CHANGED EVERYTHING 🔥",
+            "LISTEN CLOSELY 👇",
             "100% FACTS 💯"
           ];
           activeSub = fallbackCaptions[Math.floor(currentT * 1.2) % fallbackCaptions.length];
@@ -1512,7 +1972,7 @@
           }
 
           lineGroups.slice(0, 2).forEach((group, lineIdx) => {
-            const yPos = H - 165 + lineIdx * 42;
+            const yPos = H - 175 + lineIdx * 42;
             const spaceW = ctx.measureText(' ').width;
             const totalW = group.reduce((acc, item) => acc + ctx.measureText(item.word).width, 0) + spaceW * (group.length - 1);
             let cursorX = (W - totalW) / 2;
@@ -1532,12 +1992,49 @@
         }
       }
 
-      if (showWatermark) {
+      // Custom Watermark / Brand Handle Burn-In
+      if (showWatermark && watermarkText) {
         ctx.save();
-        ctx.font = '700 18px Inter, sans-serif';
-        ctx.fillStyle = 'rgba(255,255,255,0.65)';
         ctx.textAlign = 'center';
-        ctx.fillText('@whopclips.daily', W / 2, H - 80);
+        let wmY = H - 82;
+        ctx.font = '800 19px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+
+        if (watermarkPos === 'top') {
+          wmY = Math.min(H / 2 - 20, hookBottomY + 12);
+        } else if (watermarkPos === 'center') {
+          wmY = H / 2 + 24;
+          ctx.font = '900 22px Inter, sans-serif';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+        }
+
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.65)';
+        ctx.strokeText(watermarkText, W / 2, wmY);
+        ctx.fillText(watermarkText, W / 2, wmY);
+        ctx.restore();
+      }
+
+      // TikTok / Reels / Shorts Safe-Zone Guide (Only in Preview, Never Burned into Export!)
+      if (showSafeZone && !isRenderingExport) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.7)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+
+        // Right-side Like/Comment/Share buttons zone
+        ctx.fillRect(W - 88, H * 0.42, 88, H * 0.43);
+        ctx.strokeRect(W - 88, H * 0.42, 88, H * 0.43);
+
+        // Bottom caption & audio bar zone
+        ctx.fillRect(0, H - 135, W, 135);
+        ctx.strokeRect(0, H - 135, W, 135);
+
+        ctx.font = '700 12px Inter, sans-serif';
+        ctx.fillStyle = '#fca5a5';
+        ctx.textAlign = 'center';
+        ctx.fillText('TIKTOK / SHORTS UI SAFE ZONE', W / 2, H - 115);
         ctx.restore();
       }
 
@@ -1629,7 +2126,7 @@
       }
 
       isBatchExporting = false;
-      showToast(`All ${total} clips exported! Ready to upload to Whop.`, 'success');
+      showToast(`All ${total} clips exported! Ready to share to TikTok & Shorts.`, 'success');
       switchTab('exports');
     }
 
@@ -1741,9 +2238,12 @@
           id: 'exp_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
           title: clip.title,
           hookText: clip.hookText,
+          topic: clip.topic || 'motivation',
           duration: Math.round(clipDurSec),
           sizeMB: (blob.size / (1024 * 1024)).toFixed(2),
           url: downloadUrl,
+          blob: blob,
+          mimeType: chosenFormat.mime || 'video/mp4',
           filename: `whop-clip-${Date.now()}.${chosenFormat.ext}`,
           createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         });
@@ -1760,7 +2260,54 @@
         isRenderingExport = false;
         overlay.classList.add('hidden');
         statusPill.textContent = 'READY';
+        drawPreviewFrame();
       }
+    }
+
+    // =========================================================================
+    // DIRECT SHARE TO TIKTOK / REELS / SHORTS & EXPORTED CLIPS TAB
+    // =========================================================================
+    async function shareClipDirectly(exportId) {
+      const item = exportedClips.find(e => e.id === exportId);
+      if (!item) return;
+
+      const tags = TOPIC_META[item.topic]?.hashtags || '#motivation #mindset #clips #viral #fyp';
+      const shareCaption = `${item.hookText}\n\n${tags}`;
+
+      try {
+        let fileBlob = item.blob;
+        if (!fileBlob && item.url) {
+          const resp = await fetch(item.url);
+          fileBlob = await resp.blob();
+        }
+
+        if (fileBlob && navigator.canShare) {
+          const videoFile = new File([fileBlob], item.filename || 'whop-clip.mp4', {
+            type: item.mimeType || 'video/mp4'
+          });
+
+          if (navigator.canShare({ files: [videoFile] })) {
+            await navigator.share({
+              files: [videoFile],
+              title: item.hookText,
+              text: shareCaption
+            });
+            showToast('Shared! Paste link into Whop Rewards once posted.', 'success');
+            return;
+          }
+        }
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        console.warn('Direct file share fallback:', err);
+      }
+
+      // Fallback if browser blocks file share: copy caption & trigger download
+      copyCaptionForPost(item.hookText, item.topic);
+      const a = document.createElement('a');
+      a.href = item.url;
+      a.download = item.filename;
+      a.click();
+      showToast('Caption copied & video downloaded — upload straight to TikTok/Shorts!', 'info');
     }
 
     function updateExportBadges() {
@@ -1798,30 +2345,37 @@
                 <span class="text-[11px] font-bold text-emerald-400 shrink-0">${item.duration}s • ${item.sizeMB} MB</span>
               </div>
               <p class="text-xs text-zinc-400 truncate mt-0.5">"${escapeHTML(item.hookText)}"</p>
+              ${item.savedToGallery ? `<span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">✓ Saved in Downloads/ClipForge</span>` : ''}
             </div>
           </div>
 
-          <div class="flex gap-2 pt-1">
-            <a href="${item.url}" download="${item.filename}" class="flex-1 py-2.5 px-3 rounded-xl bg-forge-600 hover:bg-forge-500 text-white text-xs font-extrabold text-center transition">
-              ⬇ Save Video
-            </a>
-            <button onclick="copyCaptionForPost('${escapeHTML(item.hookText)}')" class="py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold transition">
-              Copy Caption
+          <div class="space-y-2 pt-1">
+            <button type="button" onclick="shareClipDirectly('${item.id}')" class="w-full py-2.5 px-3 rounded-xl bg-forge-600 hover:bg-forge-500 active:scale-95 text-white text-xs font-extrabold text-center shadow-md shadow-forge-600/20 transition">
+              📲 Direct Share to TikTok / Shorts
             </button>
+            <div class="flex gap-2">
+              <a href="${item.url}" download="${item.filename}" class="flex-1 py-2 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold text-center transition">
+                ⬇ Save MP4
+              </a>
+              <button type="button" onclick="copyCaptionForPost('${escapeHTML(item.hookText)}', '${escapeHTML(item.topic || 'motivation')}')" class="flex-1 py-2 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold transition">
+                📋 Copy Tags
+              </button>
+            </div>
           </div>
         </div>
       `).join('');
     }
 
-    function copyCaptionForPost(hook) {
-      const caption = `${hook} 🔥\n\nFollow for daily clips! #podcast #clips #viral #mindset #fyp`;
+    function copyCaptionForPost(hook, topic = 'motivation') {
+      const tags = TOPIC_META[topic]?.hashtags || '#motivation #mindset #clips #viral #fyp';
+      const caption = `${hook}\n\nFollow for daily clips! ${tags}`;
       const ta = document.createElement('textarea');
       ta.value = caption;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      showToast('TikTok / Reels caption copied!', 'success');
+      showToast('TikTok / Shorts caption & hashtags copied!', 'success');
     }
 
     // =========================================================================
@@ -2029,6 +2583,7 @@
 
     // Boot Application
     window.addEventListener('DOMContentLoaded', () => {
+      loadWatermarkPrefs();
       loadWhopCampaigns();
       switchTab('studio');
       checkTermuxHealth();
@@ -2037,4 +2592,3 @@
   </script>
 </body>
 </html>
-```
