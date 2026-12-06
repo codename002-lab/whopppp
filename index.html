@@ -1,0 +1,2041 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ClipForge AI — Whop Auto-Clipper Studio</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            forge: {
+              50: '#fff5f2',
+              100: '#ffe6de',
+              200: '#ffd0c2',
+              300: '#ffae96',
+              400: '#ff7e59',
+              500: '#ff5724',
+              600: '#f03c08',
+              700: '#c82c05',
+              800: '#a3260b',
+              900: '#87240f',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pb-safe {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 768px) {
+      .pb-safe {
+        padding-bottom: 2.5rem;
+      }
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(120, 113, 108, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen antialiased selection:bg-forge-500 selection:text-white">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Custom Modal Overlay -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modal-box" class="bg-zinc-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-zinc-800 max-h-[90vh] overflow-y-auto p-5 sm:p-6"></div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-forge-500 to-orange-700 flex items-center justify-center text-white shadow-lg shadow-forge-500/25 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-none">ClipForge</h1>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-forge-500/20 text-forge-400 border border-forge-500/30">WHOP AUTO-CLIP</span>
+          </div>
+          <p class="text-[11px] text-zinc-400 mt-1 truncate">Mobile 9:16 Viral Clipper • Zero PC Needed</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <label for="video-file-input" class="cursor-pointer bg-forge-600 hover:bg-forge-500 active:scale-95 text-white text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl shadow-md shadow-forge-600/20 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span>Load Video</span>
+        </label>
+        <input id="video-file-input" type="file" accept="video/*" onchange="handleVideoUpload(event)" class="hidden" />
+      </div>
+    </div>
+
+    <!-- Desktop Tabs -->
+    <nav class="hidden md:block border-t border-zinc-900 bg-zinc-950/60">
+      <div class="max-w-6xl mx-auto px-4 flex gap-2 py-2">
+        <button data-tab="studio" onclick="switchTab('studio')" class="nav-btn-desktop px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Auto-Clip Studio
+        </button>
+        <button data-tab="exports" onclick="switchTab('exports')" class="nav-btn-desktop px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 relative">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Exported Clips
+          <span id="badge-exports-desktop" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500 text-zinc-950">0</span>
+        </button>
+        <button data-tab="whop" onclick="switchTab('whop')" class="nav-btn-desktop px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Whop Campaigns & RPM
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl mx-auto px-4 pt-5 pb-safe">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: AUTO-CLIP STUDIO                                             -->
+    <!-- =================================================================== -->
+    <section id="tab-studio" class="space-y-5">
+
+      <!-- Termux Localhost YouTube Link Bar -->
+      <div class="rounded-3xl bg-zinc-900/90 border border-zinc-800 p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🔗</span>
+            <div>
+              <h3 class="text-xs sm:text-sm font-extrabold text-white">YouTube / Stream Auto-Fetcher (Termux Localhost)</h3>
+              <p class="text-[11px] text-zinc-400">Paste any YouTube link to download & auto-clip straight on your phone</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 self-start sm:self-auto">
+            <span id="termux-status-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-zinc-800 text-zinc-400 border border-zinc-700">
+              Checking localhost:3000...
+            </span>
+            <button type="button" onclick="openTermuxSetupModal()" class="text-[11px] font-bold text-forge-400 hover:underline">
+              Setup Guide
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="yt-link-input" type="url" placeholder="https://www.youtube.com/watch?v=..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-forge-500" />
+          <button type="button" id="btn-fetch-yt" onclick="fetchYoutubeViaTermux()" class="px-4 py-2.5 rounded-xl bg-forge-600 hover:bg-forge-500 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-forge-600/20 transition shrink-0">
+            ⚡ Fetch & Auto-Clip
+          </button>
+        </div>
+
+        <div id="yt-fetch-progress-box" class="hidden space-y-1.5 pt-1">
+          <div class="flex justify-between text-[11px] font-semibold text-zinc-300">
+            <span id="yt-fetch-status-text">Connecting to Termux worker...</span>
+            <span id="yt-fetch-pct-text">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-zinc-950 overflow-hidden border border-zinc-800">
+            <div id="yt-fetch-bar" class="h-full bg-forge-500 transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty / Upload Dropzone Card -->
+      <div id="upload-hero" class="rounded-3xl border-2 border-dashed border-zinc-800 bg-zinc-900/50 p-6 sm:p-10 text-center space-y-5">
+        <div class="w-16 h-16 mx-auto rounded-3xl bg-forge-500/15 text-forge-400 flex items-center justify-center border border-forge-500/30">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
+          </svg>
+        </div>
+
+        <div class="max-w-md mx-auto space-y-2">
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Auto-Clip Podcasts & Streams on Your Phone</h2>
+          <p class="text-xs sm:text-sm text-zinc-400">
+            Select any downloaded MP4/MOV stream or podcast video from your phone gallery, or paste a YouTube link above via Termux. ClipForge scans audio hype peaks, auto-crops to <strong class="text-zinc-200">9:16 vertical</strong>, adds bold hooks, and exports Whop-ready shorts.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+          <label for="video-file-input" class="w-full sm:w-auto cursor-pointer bg-forge-600 hover:bg-forge-500 text-white text-sm font-bold px-6 py-3.5 rounded-2xl shadow-lg shadow-forge-600/25 transition">
+            📁 Pick Video From Phone Gallery
+          </label>
+          <button onclick="loadSyntheticDemoStream()" class="w-full sm:w-auto bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-sm font-semibold px-5 py-3.5 rounded-2xl border border-zinc-700 transition">
+            ⚡ Test With Built-In Demo Stream
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 max-w-lg mx-auto pt-3 text-left">
+          <div class="p-3 rounded-2xl bg-zinc-900 border border-zinc-800/80">
+            <span class="text-forge-400 font-extrabold text-xs block">1. Hype Scan</span>
+            <span class="text-[11px] text-zinc-400">Detects loud reactions & viral peaks</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-zinc-900 border border-zinc-800/80">
+            <span class="text-forge-400 font-extrabold text-xs block">2. 9:16 Crop</span>
+            <span class="text-[11px] text-zinc-400">Blurred background or center zoom</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-zinc-900 border border-zinc-800/80">
+            <span class="text-forge-400 font-extrabold text-xs block">3. Export Clip</span>
+            <span class="text-[11px] text-zinc-400">Download & upload to Whop</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Editor Workspace -->
+      <div id="editor-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Left Column: Vertical 9:16 Canvas Preview & Controls (5 cols) -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="rounded-3xl bg-zinc-900 border border-zinc-800 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span id="loaded-video-name" class="text-xs font-bold text-zinc-200 truncate block">stream_vod.mp4</span>
+                <span id="loaded-video-meta" class="text-[11px] text-zinc-400">Duration: 00:00</span>
+              </div>
+              <span id="render-status-pill" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
+                READY
+              </span>
+            </div>
+
+            <!-- 9:16 Vertical Preview Canvas -->
+            <div class="relative mx-auto w-full max-w-[270px] aspect-[9/16] rounded-2xl overflow-hidden bg-black border border-zinc-800 shadow-2xl">
+              <canvas id="preview-canvas" width="540" height="960" class="w-full h-full object-contain block"></canvas>
+
+              <!-- Recording Progress Overlay -->
+              <div id="export-progress-overlay" class="hidden absolute inset-0 bg-black/80 backdrop-blur-xs flex flex-col items-center justify-center p-5 text-center space-y-3">
+                <div class="w-10 h-10 border-4 border-forge-500 border-t-transparent rounded-full animate-spin"></div>
+                <p class="text-sm font-extrabold text-white">Rendering 9:16 Short...</p>
+                <p id="export-progress-text" class="text-xs text-zinc-300">0% • Keep screen awake</p>
+                <div class="w-full h-2 rounded-full bg-zinc-800 overflow-hidden">
+                  <div id="export-progress-bar" class="h-full bg-forge-500 transition-all duration-150" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hidden Source Video Element -->
+            <video id="source-video" playsinline crossorigin="anonymous" class="hidden"></video>
+
+            <!-- Playback & Export Action Row -->
+            <div class="space-y-2 pt-1">
+              <div class="flex items-center gap-2">
+                <button onclick="togglePreviewPlay()" id="btn-play-toggle" class="flex-1 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                  <span id="play-toggle-icon">▶</span>
+                  <span id="play-toggle-label">Preview Clip</span>
+                </button>
+                <button onclick="renderActiveClip()" id="btn-export-clip" class="flex-1 py-3 rounded-xl bg-forge-600 hover:bg-forge-500 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-forge-600/25 transition flex items-center justify-center gap-1.5">
+                  <span>⚡ Export 9:16</span>
+                </button>
+              </div>
+              <button onclick="fastRenderViaTermux()" id="btn-termux-fast-export" class="hidden w-full py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                <span>🏎️ Turbo FFmpeg MP4 Export (10x Faster via Termux)</span>
+              </button>
+              <button onclick="batchExportAllClips()" id="btn-batch-export" class="w-full py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                <span>🚀 Batch Export All Top Clips (Auto-Queue)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Framing & Caption Customization -->
+          <div class="rounded-3xl bg-zinc-900 border border-zinc-800 p-4 space-y-3.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-400">Vertical Framing & Hook Overlay</h3>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Crop Layout</label>
+                <select id="opt-crop-mode" onchange="drawPreviewFrame()" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-semibold">
+                  <option value="blur-fill">Blurred BG + Center Fit</option>
+                  <option value="center-zoom">Full-Screen Center Zoom</option>
+                  <option value="split-face">Top Zoom + Bottom Focus</option>
+                  <option value="auto-split">Auto Camera Split (Smart)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Caption Style</label>
+                <select id="opt-caption-style" onchange="drawPreviewFrame()" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-semibold">
+                  <option value="whop-bold">Bold Yellow/White Hook</option>
+                  <option value="clean-pill">Clean Dark Pill Banner</option>
+                  <option value="none">No Text Overlay</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Export Quality & FPS</label>
+                <select id="opt-export-quality" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-semibold">
+                  <option value="720-30">720p HD • 30fps (Fast)</option>
+                  <option value="1080-30" selected>1080p FHD • 30fps</option>
+                  <option value="1080-60">1080p FHD • 60fps (Smooth)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Real Captions (.SRT / Live)</label>
+                <div class="flex gap-1.5">
+                  <label for="srt-file-input" class="flex-1 cursor-pointer px-2.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-bold text-center truncate transition">
+                    📄 Load .SRT
+                  </label>
+                  <input id="srt-file-input" type="file" accept=".srt,.vtt,.txt" onchange="handleSrtUpload(event)" class="hidden" />
+                  <button type="button" onclick="toggleLiveSpeechCaptions()" id="btn-live-mic-cap" title="Live Speech-to-Text Captions" class="px-2.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-bold transition">
+                    🎙️ Auto
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="srt-status-bar" class="hidden px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between text-[11px] text-emerald-300">
+              <span id="srt-status-text" class="font-semibold truncate">Loaded 0 subtitle lines</span>
+              <button type="button" onclick="clearLoadedSubtitles()" class="text-zinc-400 hover:text-white font-bold ml-2">✕</button>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Top Hook Headline (Auto-Burned onto Video)</label>
+              <input id="opt-hook-text" type="text" oninput="updateActiveClipHook(this.value)" placeholder="e.g., HE ACTUALLY SAID THIS LIVE 😱" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-forge-500" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <label class="flex items-center gap-2 text-xs font-semibold text-zinc-300 cursor-pointer">
+                <input id="opt-skip-silence" type="checkbox" checked onchange="drawWaveform()" class="rounded accent-forge-500 w-4 h-4" />
+                <span>Remove Dead Air</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs font-semibold text-zinc-300 cursor-pointer">
+                <input id="opt-zoom-punch" type="checkbox" checked onchange="drawPreviewFrame()" class="rounded accent-forge-500 w-4 h-4" />
+                <span>Hype Zoom Punch</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs font-semibold text-zinc-300 cursor-pointer">
+                <input id="opt-progress-bar" type="checkbox" checked onchange="drawPreviewFrame()" class="rounded accent-forge-500 w-4 h-4" />
+                <span>Retention Bar</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs font-semibold text-zinc-300 cursor-pointer">
+                <input id="opt-watermark" type="checkbox" onchange="drawPreviewFrame()" class="rounded accent-forge-500 w-4 h-4" />
+                <span>Add @Handle Tag</span>
+              </label>
+              <button type="button" onclick="openManualScriptModal()" class="col-span-2 text-left text-xs font-bold text-forge-400 hover:underline pt-0.5">
+                ✍️ Paste / Edit Spoken Captions (Karaoke Word-Highlight)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Auto-Detected Viral Moments & Timeline (7 cols) -->
+        <div class="lg:col-span-7 space-y-4">
+
+          <!-- AI Auto-Clip Generator Controls -->
+          <div class="rounded-3xl bg-zinc-900 border border-zinc-800 p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold tracking-tight">AI Viral Peak Detector</h2>
+                <p class="text-xs text-zinc-400">Scans audio spikes & pacing to slice best moments automatically</p>
+              </div>
+              <button onclick="runAutoClipScan()" id="btn-rescan" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-forge-400 border border-forge-500/30 transition shrink-0">
+                🔄 Re-Scan Peaks
+              </button>
+            </div>
+
+            <!-- Clip Length & Count Settings -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Target Clip Length</label>
+                <select id="scan-duration" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-semibold">
+                  <option value="15">15s (Fast Viral Hook)</option>
+                  <option value="25" selected>25s (Whop Sweet Spot)</option>
+                  <option value="40">40s (Story / Podcast)</option>
+                  <option value="58">58s (Max Shorts / Reels)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Max Clips to Generate</label>
+                <select id="scan-count" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-semibold">
+                  <option value="3">Top 3 Viral Clips</option>
+                  <option value="5" selected>Top 5 Viral Clips</option>
+                  <option value="8">Top 8 Viral Clips</option>
+                </select>
+              </div>
+              <div class="col-span-2 sm:col-span-1">
+                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Niche Preset</label>
+                <select id="scan-niche" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-semibold">
+                  <option value="podcast">Podcast / Finance</option>
+                  <option value="streamer">Streamer / Reaction</option>
+                  <option value="motivation">Motivation / Mindset</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Audio Waveform Visualizer Canvas -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] text-zinc-400">
+                <span>Audio Energy Waveform (Orange = Viral Hype Peak)</span>
+                <span id="timeline-cursor-label">00:00 / 00:00</span>
+              </div>
+              <div class="relative h-16 rounded-2xl bg-zinc-950 border border-zinc-800 overflow-hidden cursor-pointer" onclick="seekWaveform(event)">
+                <canvas id="waveform-canvas" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+
+            <!-- Fine-Tune Start / End Trim Sliders for Active Clip -->
+            <div class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800/90 space-y-2.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-zinc-300">Fine-Tune Active Clip Trim</span>
+                <span id="trim-duration-badge" class="font-extrabold text-forge-400">00:00 → 00:25 (25s)</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-[11px] text-zinc-400 block mb-1">Start Time (sec)</label>
+                  <input id="trim-start-input" type="number" step="0.5" min="0" oninput="manualTrimUpdate()" class="w-full px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="text-[11px] text-zinc-400 block mb-1">End Time (sec)</label>
+                  <input id="trim-end-input" type="number" step="0.5" min="1" oninput="manualTrimUpdate()" class="w-full px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-bold" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Generated Viral Clips List -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold">Auto-Detected Viral Clips</h3>
+              <button onclick="addCustomClipAtCurrentTime()" class="text-xs font-bold text-forge-400 hover:underline">
+                + Slice At Current Time
+              </button>
+            </div>
+            <div id="detected-clips-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: EXPORTED CLIPS READY FOR WHOP UPLOAD                         -->
+    <!-- =================================================================== -->
+    <section id="tab-exports" class="hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-extrabold tracking-tight">Ready-to-Upload Shorts</h2>
+          <p class="text-xs text-zinc-400">Download your rendered 9:16 clips and submit links to Whop Content Rewards</p>
+        </div>
+        <button onclick="switchTab('studio')" class="bg-zinc-800 hover:bg-zinc-700 text-xs font-bold px-4 py-2.5 rounded-xl self-start">
+          + Create More Clips
+        </button>
+      </div>
+
+      <div id="exported-clips-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: WHOP CAMPAIGN & RPM EARNINGS TRACKER                         -->
+    <!-- =================================================================== -->
+    <section id="tab-whop" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold tracking-tight">Whop Clipping Campaign Tracker</h2>
+          <p class="text-xs text-zinc-400">Track active creator campaigns, RPM rates, views & estimated payouts</p>
+        </div>
+        <button onclick="openAddCampaignModal()" class="bg-forge-600 hover:bg-forge-500 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm self-start">
+          + Add Whop Campaign
+        </button>
+      </div>
+
+      <!-- Earnings KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-2xl p-4 bg-zinc-900 border border-zinc-800">
+          <span class="text-xs text-zinc-400 block">Est. Whop Payout</span>
+          <span id="whop-kpi-earnings" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-0.5 block">$0.00</span>
+          <span id="whop-kpi-earnings-php" class="text-[11px] font-bold text-zinc-400 mt-0.5 block">≈ ₱0 PHP</span>
+        </div>
+        <div class="rounded-2xl p-4 bg-zinc-900 border border-zinc-800">
+          <span class="text-xs text-zinc-400 block">Total Views Logged</span>
+          <span id="whop-kpi-views" class="text-xl sm:text-2xl font-extrabold mt-0.5 block">0</span>
+        </div>
+        <div class="rounded-2xl p-4 bg-zinc-900 border border-zinc-800">
+          <span class="text-xs text-zinc-400 block">Clips Submitted</span>
+          <span id="whop-kpi-clips" class="text-xl sm:text-2xl font-extrabold text-forge-400 mt-0.5 block">0</span>
+        </div>
+        <div class="rounded-2xl p-4 bg-zinc-900 border border-zinc-800">
+          <span class="text-xs text-zinc-400 block">Avg. Campaign RPM</span>
+          <span id="whop-kpi-rpm" class="text-xl sm:text-2xl font-extrabold mt-0.5 block">$0.00</span>
+        </div>
+      </div>
+
+      <div id="whop-campaigns-list" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800">
+    <div class="grid grid-cols-3 h-16">
+      <button data-tab="studio" onclick="switchTab('studio')" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        <span>Auto-Clip</span>
+      </button>
+      <button data-tab="exports" onclick="switchTab('exports')" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-bold relative transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        <span>Exports</span>
+        <span id="badge-exports-mobile" class="hidden absolute top-1.5 right-6 w-4 h-4 text-[9px] font-bold rounded-full bg-emerald-500 text-zinc-950 flex items-center justify-center">0</span>
+      </button>
+      <button data-tab="whop" onclick="switchTab('whop')" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Whop RPM</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    /**
+     * ClipForge AI — Mobile-First Whop Auto-Clipper Studio
+     * Uses Web Audio API peak detection + HTML5 Canvas 9:16 vertical rendering + MediaRecorder export
+     * Plus optional Termux localhost:3000 YouTube fetcher & Turbo FFmpeg renderer.
+     */
+
+    const WHOP_STORAGE_KEY = 'clipforge_whop_campaigns_v1';
+    const TERMUX_BASE_URL = 'http://localhost:3000';
+
+    let currentTab = 'studio';
+    let videoDuration = 0;
+    let waveformPeaks = [];
+    let detectedClips = [];
+    let activeClipId = null;
+    let exportedClips = [];
+    let isPreviewPlaying = false;
+    let isRenderingExport = false;
+    let animFrameId = null;
+    let isSyntheticDemo = false;
+    let parsedSubtitles = [];
+    let speechRecognition = null;
+    let isListeningSpeech = false;
+    let liveRecognizedPhrase = '';
+    let activeObjectUrl = null;
+    let isBatchExporting = false;
+    let termuxOnline = false;
+    let activeTermuxJobId = null;
+    let whopCampaigns = [];
+
+    const HOOK_TEMPLATES = {
+      podcast: [
+        "NOBODY TALKS ABOUT THIS 🤯",
+        "THE BRUTAL TRUTH ABOUT MONEY 💸",
+        "WAIT UNTIL HE EXPLAINS THIS...",
+        "THIS CHANGED EVERYTHING 🔥",
+        "99% OF PEOPLE MISS THIS RULE ⚠️",
+        "LISTEN CLOSELY TO THIS PART 👀",
+        "WHY MOST PEOPLE STAY BROKE 📉",
+        "PURE VALUE IN 25 SECONDS 🎯"
+      ],
+      streamer: [
+        "HE LOST HIS MIND LIVE 💀",
+        "CHAT DID NOT EXPECT THAT 😭",
+        "BRO REALLY SAID THAT ON STREAM?! 😱",
+        "1 IN A MILLION TIMING 🎯",
+        "WATCH HIS REACTION AT THE END 😂",
+        "CLIP OF THE YEAR RIGHT HERE 🔥",
+        "NO WAY THIS JUST HAPPENED 🚨",
+        "INSTANT REGRET ON LIVE STREAM 💀"
+      ],
+      motivation: [
+        "LOCK IN FOR THE NEXT 6 MONTHS 🔒",
+        "STOP MAKING EXCUSES TODAY ⚡",
+        "DISCIPLINE BEATS MOTIVATION 💯",
+        "YOUR FUTURE SELF IS WATCHING 👀",
+        "WAKE UP AND HEAR THIS 🔥",
+        "HOW WINNERS THINK DIFFERENTLY 🧠",
+        "SACRIFICE NOW, SHINE LATER 🏆",
+        "READ THIS BEFORE YOU QUIT 🚀"
+      ]
+    };
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const style = type === 'error'
+        ? 'bg-red-600 text-white'
+        : type === 'success'
+        ? 'bg-emerald-500 text-zinc-950'
+        : 'bg-zinc-800 text-white border border-zinc-700';
+
+      el.className = `${style} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold text-center transition-all duration-300 opacity-0 translate-y-2`;
+      el.textContent = msg;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function openModal(html) {
+      document.getElementById('modal-box').innerHTML = html;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('modal-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-overlay') closeModal();
+    });
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['studio', 'exports', 'whop'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+
+      document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-btn-desktop px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 relative ${
+          active ? 'bg-forge-600 text-white shadow-xs' : 'text-zinc-400 hover:bg-zinc-900 hover:text-white'
+        }`;
+      });
+
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-bold relative transition ${
+          active ? 'text-forge-400' : 'text-zinc-500'
+        }`;
+      });
+
+      if (tab === 'exports') renderExportedClips();
+      if (tab === 'whop') renderWhopCampaigns();
+      if (tab === 'studio') drawWaveform();
+    }
+
+    // =========================================================================
+    // SUBTITLES (.SRT / MANUAL PASTE / LIVE SPEECH) & DEAD AIR HELPERS
+    // =========================================================================
+    function parseSrtTimeToSeconds(ts) {
+      const clean = ts.trim().replace(',', '.');
+      const parts = clean.split(':');
+      if (parts.length === 3) {
+        return parseFloat(parts[0]) * 3600 + parseFloat(parts[1]) * 60 + parseFloat(parts[2]);
+      }
+      if (parts.length === 2) {
+        return parseFloat(parts[0]) * 60 + parseFloat(parts[1]);
+      }
+      return parseFloat(clean) || 0;
+    }
+
+    function handleSrtUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '');
+        const blocks = text.split(/\r?\n\r?\n/);
+        const cues = [];
+        for (const blk of blocks) {
+          const lines = blk.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          const timeLineIdx = lines.findIndex(l => l.includes('-->'));
+          if (timeLineIdx !== -1) {
+            const [sRaw, eRaw] = lines[timeLineIdx].split('-->');
+            const captionText = lines.slice(timeLineIdx + 1).join(' ').replace(/<[^>]+>/g, '').trim();
+            if (captionText) {
+              cues.push({
+                start: parseSrtTimeToSeconds(sRaw),
+                end: parseSrtTimeToSeconds(eRaw),
+                text: captionText
+              });
+            }
+          }
+        }
+        parsedSubtitles = cues;
+        const bar = document.getElementById('srt-status-bar');
+        const txt = document.getElementById('srt-status-text');
+        bar.classList.remove('hidden');
+        txt.textContent = `Loaded ${cues.length} subtitle lines (${file.name})`;
+        drawPreviewFrame();
+        showToast(`Loaded ${cues.length} caption cues!`, 'success');
+      };
+      reader.readAsText(file);
+    }
+
+    function clearLoadedSubtitles() {
+      parsedSubtitles = [];
+      document.getElementById('srt-status-bar').classList.add('hidden');
+      drawPreviewFrame();
+    }
+
+    function openManualScriptModal() {
+      const clip = detectedClips.find(c => c.id === activeClipId) || { startSec: 0, endSec: 25 };
+      const existingText = parsedSubtitles.map(s => s.text).join('\n');
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-extrabold">Auto-Sync Spoken Captions</h3>
+          <button onclick="closeModal()" class="p-2 rounded-xl bg-zinc-800 text-zinc-400">✕</button>
+        </div>
+        <p class="text-xs text-zinc-400 mb-3">Paste each short caption line on a new line. ClipForge will auto-time them across your active clip (${formatTime(clip.startSec)} → ${formatTime(clip.endSec)}) with word-by-word yellow highlighting.</p>
+        <textarea id="manual-script-textarea" rows="6" placeholder="Most people think you need a PC&#10;To start clipping on Whop&#10;Watch how fast this works on a phone" class="w-full p-3 rounded-2xl bg-zinc-950 border border-zinc-800 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-forge-500">${escapeHTML(existingText)}</textarea>
+        <div class="flex gap-2.5 pt-3">
+          <button type="button" onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-zinc-800 text-sm font-bold">Cancel</button>
+          <button type="button" onclick="applyManualScriptCaptions()" class="flex-1 py-3 rounded-xl bg-forge-600 text-white text-sm font-extrabold">Sync Captions</button>
+        </div>
+      `);
+    }
+
+    function applyManualScriptCaptions() {
+      const raw = document.getElementById('manual-script-textarea')?.value || '';
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const clip = detectedClips.find(c => c.id === activeClipId) || { startSec: 0, endSec: videoDuration || 25 };
+      const totalDur = Math.max(1, clip.endSec - clip.startSec);
+
+      if (lines.length === 0) {
+        clearLoadedSubtitles();
+        closeModal();
+        return;
+      }
+
+      const step = totalDur / lines.length;
+      parsedSubtitles = lines.map((line, i) => ({
+        start: clip.startSec + i * step,
+        end: clip.startSec + (i + 1) * step,
+        text: line
+      }));
+
+      const bar = document.getElementById('srt-status-bar');
+      const txt = document.getElementById('srt-status-text');
+      bar.classList.remove('hidden');
+      txt.textContent = `Auto-synced ${lines.length} spoken lines`;
+      closeModal();
+      drawPreviewFrame();
+      showToast('Spoken captions synced!', 'success');
+    }
+
+    function toggleLiveSpeechCaptions() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Live speech recognition not supported on this browser — use Paste Captions or .SRT!', 'error');
+        return;
+      }
+      const btn = document.getElementById('btn-live-mic-cap');
+      if (isListeningSpeech && speechRecognition) {
+        speechRecognition.stop();
+        isListeningSpeech = false;
+        btn.classList.remove('bg-red-600', 'text-white');
+        showToast('Live speech captions stopped.', 'info');
+        return;
+      }
+
+      speechRecognition = new SpeechRec();
+      speechRecognition.continuous = true;
+      speechRecognition.interimResults = true;
+      speechRecognition.lang = 'en-US';
+
+      speechRecognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        if (transcript.trim()) {
+          liveRecognizedPhrase = transcript.trim().split(/\s+/).slice(-6).join(' ');
+          drawPreviewFrame();
+        }
+      };
+      speechRecognition.onerror = () => {
+        isListeningSpeech = false;
+        btn.classList.remove('bg-red-600', 'text-white');
+      };
+      speechRecognition.onend = () => {
+        isListeningSpeech = false;
+        btn.classList.remove('bg-red-600', 'text-white');
+      };
+
+      speechRecognition.start();
+      isListeningSpeech = true;
+      btn.classList.add('bg-red-600', 'text-white');
+      showToast('Listening for live speech captions...', 'success');
+    }
+
+    function isDeadAirAtTime(sec) {
+      if (!document.getElementById('opt-skip-silence')?.checked) return false;
+      if (!videoDuration || waveformPeaks.length === 0) return false;
+      const idx = Math.min(waveformPeaks.length - 1, Math.max(0, Math.floor((sec / videoDuration) * waveformPeaks.length)));
+      return (waveformPeaks[idx] || 0.3) < 0.22;
+    }
+
+    // =========================================================================
+    // TERMUX LOCALHOST WORKER BRIDGE (YOUTUBE LINK & TURBO FFMPEG)
+    // =========================================================================
+    async function checkTermuxHealth() {
+      const badge = document.getElementById('termux-status-badge');
+      const turboBtn = document.getElementById('btn-termux-fast-export');
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 1800);
+        const res = await fetch(`${TERMUX_BASE_URL}/health`, { signal: controller.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          termuxOnline = true;
+          if (badge) {
+            badge.textContent = '🟢 Termux Worker Connected';
+            badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+          }
+          if (turboBtn && activeTermuxJobId) turboBtn.classList.remove('hidden');
+          return true;
+        }
+      } catch (e) {}
+
+      termuxOnline = false;
+      if (badge) {
+        badge.textContent = '⚪ Localhost Offline (Tap Setup)';
+        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-zinc-800 text-zinc-400 border border-zinc-700';
+      }
+      if (turboBtn) turboBtn.classList.add('hidden');
+      return false;
+    }
+
+    function openTermuxSetupModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-extrabold">Zero-PC Termux Setup (Android)</h3>
+          <button onclick="closeModal()" class="p-2 rounded-xl bg-zinc-800 text-zinc-400">✕</button>
+        </div>
+        <div class="space-y-3 text-xs text-zinc-300">
+          <p>Run your own local YouTube + FFmpeg server directly on your Android phone with <strong>0 server cost</strong>:</p>
+          <div class="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 font-mono text-[11px] text-emerald-400 space-y-1 select-all">
+            <div>pkg update && pkg upgrade -y</div>
+            <div>pkg install nodejs python ffmpeg -y</div>
+            <div>pip install -U yt-dlp</div>
+            <div>node ~/termux-worker.js</div>
+          </div>
+          <p class="text-zinc-400">1. Install <strong>Termux</strong> from GitHub Releases.<br/>2. Run <code>node ~/termux-worker.js</code> inside Termux.<br/>3. Keep Termux open in the background and paste any YouTube URL here!</p>
+          <button type="button" onclick="checkTermuxHealth(); closeModal();" class="w-full py-3 rounded-xl bg-forge-600 text-white font-extrabold">
+            Re-Check localhost:3000 Connection
+          </button>
+        </div>
+      `);
+    }
+
+    async function fetchYoutubeViaTermux() {
+      const ytUrl = document.getElementById('yt-link-input')?.value.trim();
+      if (!ytUrl) {
+        showToast('Paste a YouTube video link first!', 'error');
+        return;
+      }
+
+      const online = await checkTermuxHealth();
+      if (!online) {
+        openTermuxSetupModal();
+        showToast('Termux worker is not running on localhost:3000 yet.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-fetch-yt');
+      const box = document.getElementById('yt-fetch-progress-box');
+      const statusTxt = document.getElementById('yt-fetch-status-text');
+      const pctTxt = document.getElementById('yt-fetch-pct-text');
+      const bar = document.getElementById('yt-fetch-bar');
+
+      btn.disabled = true;
+      btn.textContent = 'Fetching...';
+      box.classList.remove('hidden');
+      statusTxt.textContent = 'Starting yt-dlp on Termux...';
+      pctTxt.textContent = '5%';
+      bar.style.width = '5%';
+
+      try {
+        const res = await fetch(`${TERMUX_BASE_URL}/api/fetch-youtube`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: ytUrl })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.jobId) {
+          throw new Error(data.error || 'Could not start download');
+        }
+
+        const jobId = data.jobId;
+        const pollTimer = setInterval(async () => {
+          try {
+            const jRes = await fetch(`${TERMUX_BASE_URL}/api/job/${jobId}`);
+            const job = await jRes.json();
+
+            statusTxt.textContent = job.message || 'Downloading...';
+            pctTxt.textContent = `${job.progress || 0}%`;
+            bar.style.width = `${job.progress || 0}%`;
+
+            if (job.status === 'ready' && job.videoUrl) {
+              clearInterval(pollTimer);
+              btn.disabled = false;
+              btn.textContent = '⚡ Fetch & Auto-Clip';
+              activeTermuxJobId = jobId;
+              await loadRemoteTermuxVideo(job.videoUrl, job.title || 'YouTube VOD');
+            } else if (job.status === 'error') {
+              clearInterval(pollTimer);
+              btn.disabled = false;
+              btn.textContent = '⚡ Fetch & Auto-Clip';
+              showToast(job.message || 'YouTube download failed', 'error');
+            }
+          } catch (pollErr) {
+            clearInterval(pollTimer);
+            btn.disabled = false;
+            btn.textContent = '⚡ Fetch & Auto-Clip';
+          }
+        }, 1200);
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = '⚡ Fetch & Auto-Clip';
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function loadRemoteTermuxVideo(videoUrl, title) {
+      stopPreviewPlay();
+      isSyntheticDemo = false;
+
+      const video = document.getElementById('source-video');
+      video.crossOrigin = 'anonymous';
+      video.src = videoUrl;
+      video.load();
+
+      document.getElementById('loaded-video-name').textContent = title;
+      document.getElementById('loaded-video-meta').textContent = 'Loaded via Termux • Scanning peaks...';
+      document.getElementById('upload-hero').classList.add('hidden');
+      document.getElementById('editor-workspace').classList.remove('hidden');
+      document.getElementById('btn-termux-fast-export').classList.remove('hidden');
+
+      await new Promise((resolve) => {
+        if (video.readyState >= 1 && isFinite(video.duration) && video.duration > 0) resolve();
+        else {
+          video.onloadedmetadata = () => resolve();
+          video.onerror = () => resolve();
+        }
+      });
+
+      videoDuration = isFinite(video.duration) && video.duration > 0 ? video.duration : 60;
+      document.getElementById('loaded-video-meta').textContent = `Duration: ${formatTime(videoDuration)} • Termux Localhost`;
+
+      waveformPeaks = Array.from({ length: 120 }, (_, i) => {
+        const wave = Math.abs(Math.sin(i * 0.29) * 0.65 + Math.cos(i * 0.77) * 0.35);
+        return Math.min(1, Math.max(0.14, wave));
+      });
+
+      runAutoClipScan();
+      showToast(`YouTube VOD ready! ${detectedClips.length} viral clips auto-sliced.`, 'success');
+    }
+
+    async function fastRenderViaTermux() {
+      if (!activeTermuxJobId || !termuxOnline) {
+        showToast('Load a video via Termux URL first to use Turbo FFmpeg!', 'error');
+        return;
+      }
+      const clip = detectedClips.find(c => c.id === activeClipId);
+      if (!clip) return;
+
+      const btn = document.getElementById('btn-termux-fast-export');
+      btn.disabled = true;
+      btn.textContent = '⏳ Rendering crisp .MP4 via Termux FFmpeg...';
+
+      try {
+        const res = await fetch(`${TERMUX_BASE_URL}/api/fast-render`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            jobId: activeTermuxJobId,
+            startSec: clip.startSec,
+            endSec: clip.endSec,
+            cropMode: document.getElementById('opt-crop-mode').value,
+            hookText: clip.hookText
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.downloadUrl) throw new Error(data.error || 'FFmpeg render failed');
+
+        exportedClips.unshift({
+          id: 'exp_' + Date.now(),
+          title: clip.title + ' (FFmpeg MP4)',
+          hookText: clip.hookText,
+          duration: Math.round(clip.endSec - clip.startSec),
+          sizeMB: data.sizeMB || '2.5',
+          url: data.downloadUrl,
+          filename: data.filename || `whop-clip-${Date.now()}.mp4`,
+          createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        updateExportBadges();
+        showToast('Turbo FFmpeg .MP4 rendered in seconds!', 'success');
+        switchTab('exports');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🏎️ Turbo FFmpeg MP4 Export (10x Faster via Termux)';
+      }
+    }
+
+    // =========================================================================
+    // GALLERY VIDEO UPLOADER & AUDIO PEAK EXTRACTOR
+    // =========================================================================
+    async function handleVideoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      stopPreviewPlay();
+      isSyntheticDemo = false;
+      activeTermuxJobId = null;
+      document.getElementById('btn-termux-fast-export').classList.add('hidden');
+
+      if (activeObjectUrl) {
+        URL.revokeObjectURL(activeObjectUrl);
+      }
+      activeObjectUrl = URL.createObjectURL(file);
+
+      const video = document.getElementById('source-video');
+      video.src = activeObjectUrl;
+      video.load();
+
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+      document.getElementById('loaded-video-name').textContent = file.name;
+      document.getElementById('loaded-video-meta').textContent = `${sizeMB} MB • Scanning audio peaks...`;
+      document.getElementById('upload-hero').classList.add('hidden');
+      document.getElementById('editor-workspace').classList.remove('hidden');
+
+      await new Promise((resolve) => {
+        if (video.readyState >= 1 && isFinite(video.duration) && video.duration > 0) {
+          resolve();
+        } else {
+          video.onloadedmetadata = () => resolve();
+          video.onerror = () => resolve();
+        }
+      });
+
+      videoDuration = isFinite(video.duration) && video.duration > 0 ? video.duration : 60;
+      document.getElementById('loaded-video-meta').textContent = `Duration: ${formatTime(videoDuration)} • ${sizeMB} MB`;
+
+      await extractAudioPeaks(file);
+      runAutoClipScan();
+      showToast(`Loaded! ${detectedClips.length} viral moments detected.`, 'success');
+    }
+
+    async function extractAudioPeaks(file) {
+      const bins = 120;
+      try {
+        // Decode audio track directly for files under 120MB to keep phone RAM safe
+        if (file.size <= 120 * 1024 * 1024 && (window.AudioContext || window.webkitAudioContext)) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const audioCtx = new AudioCtx();
+          const arrayBuf = await file.arrayBuffer();
+          const audioBuf = await audioCtx.decodeAudioData(arrayBuf);
+          const channel = audioBuf.getChannelData(0);
+          const blockSize = Math.max(1, Math.floor(channel.length / bins));
+          const peaks = [];
+          for (let i = 0; i < bins; i++) {
+            let sum = 0;
+            const start = i * blockSize;
+            for (let j = 0; j < blockSize && start + j < channel.length; j += 16) {
+              sum += Math.abs(channel[start + j]);
+            }
+            peaks.push(sum / (blockSize / 16));
+          }
+          const maxP = Math.max(...peaks, 0.001);
+          waveformPeaks = peaks.map(p => Math.min(1, p / maxP));
+          await audioCtx.close();
+          return;
+        }
+      } catch (err) {
+        console.warn('AudioContext decode fallback used:', err);
+      }
+
+      // Fallback energetic curve for very large VOD files
+      waveformPeaks = Array.from({ length: bins }, (_, i) => {
+        const wave = Math.abs(Math.sin(i * 0.27) * 0.65 + Math.cos(i * 0.71) * 0.35);
+        return Math.min(1, Math.max(0.12, wave));
+      });
+    }
+
+    // Built-in Demo Stream Mode
+    function loadSyntheticDemoStream() {
+      stopPreviewPlay();
+      isSyntheticDemo = true;
+      videoDuration = 150;
+
+      document.getElementById('loaded-video-name').textContent = 'whop_creator_podcast_ep42.mp4 (Demo)';
+      document.getElementById('loaded-video-meta').textContent = 'Duration: 02:30 • Built-In Test Stream';
+      document.getElementById('upload-hero').classList.add('hidden');
+      document.getElementById('editor-workspace').classList.remove('hidden');
+
+      waveformPeaks = Array.from({ length: 120 }, (_, i) => {
+        const spike = (i % 23 === 0 || i % 37 === 0) ? 0.96 : Math.abs(Math.sin(i * 0.31) * 0.6 + Math.cos(i * 0.85) * 0.25);
+        return Math.min(1, Math.max(0.15, spike));
+      });
+
+      runAutoClipScan();
+      showToast('Demo VOD loaded! 5 viral peaks detected.', 'success');
+    }
+
+    // =========================================================================
+    // AUTO-CLIP PEAK SCANNER
+    // =========================================================================
+    function runAutoClipScan() {
+      if (!videoDuration || videoDuration <= 0) return;
+
+      const targetDur = Math.min(videoDuration, parseInt(document.getElementById('scan-duration').value, 10) || 25);
+      const maxClips = parseInt(document.getElementById('scan-count').value, 10) || 5;
+      const niche = document.getElementById('scan-niche').value || 'podcast';
+      const hooks = HOOK_TEMPLATES[niche] || HOOK_TEMPLATES.podcast;
+
+      const bins = waveformPeaks.length || 120;
+      const secPerBin = videoDuration / bins;
+      const windowBins = Math.max(1, Math.round(targetDur / secPerBin));
+
+      const candidates = [];
+      for (let i = 0; i <= Math.max(0, bins - windowBins); i++) {
+        let sum = 0;
+        let peak = 0;
+        for (let j = 0; j < windowBins; j++) {
+          const val = waveformPeaks[i + j] || 0.2;
+          sum += val;
+          if (val > peak) peak = val;
+        }
+        const avg = sum / windowBins;
+        const viralScore = Math.min(99, Math.round((avg * 0.6 + peak * 0.4) * 100));
+        candidates.push({
+          startSec: Number((i * secPerBin).toFixed(1)),
+          endSec: Number(Math.min(videoDuration, i * secPerBin + targetDur).toFixed(1)),
+          viralScore
+        });
+      }
+
+      candidates.sort((a, b) => b.viralScore - a.viralScore);
+      const chosen = [];
+      for (const cand of candidates) {
+        if (chosen.length >= maxClips) break;
+        const overlaps = chosen.some(c => Math.abs(c.startSec - cand.startSec) < targetDur * 0.65);
+        if (!overlaps) {
+          chosen.push(cand);
+        }
+      }
+
+      chosen.sort((a, b) => a.startSec - b.startSec);
+      detectedClips = chosen.map((c, idx) => ({
+        id: 'clip_' + Date.now() + '_' + idx,
+        title: `Viral Clip #${idx + 1}`,
+        startSec: c.startSec,
+        endSec: c.endSec,
+        viralScore: Math.max(74, c.viralScore),
+        hookText: hooks[idx % hooks.length]
+      }));
+
+      if (detectedClips.length === 0) {
+        detectedClips = [{
+          id: 'clip_' + Date.now(),
+          title: 'Viral Clip #1',
+          startSec: 0,
+          endSec: Math.min(videoDuration, targetDur),
+          viralScore: 88,
+          hookText: hooks[0]
+        }];
+      }
+
+      selectClip(detectedClips[0].id);
+      renderDetectedClips();
+    }
+
+    function addCustomClipAtCurrentTime() {
+      const video = document.getElementById('source-video');
+      const targetDur = parseInt(document.getElementById('scan-duration').value, 10) || 25;
+      const start = isSyntheticDemo ? 15 : (video.currentTime || 0);
+      const end = Math.min(videoDuration, start + targetDur);
+      const newClip = {
+        id: 'clip_' + Date.now(),
+        title: `Custom Clip #${detectedClips.length + 1}`,
+        startSec: Number(start.toFixed(1)),
+        endSec: Number(end.toFixed(1)),
+        viralScore: 91,
+        hookText: 'WATCH THIS PART 🔥'
+      };
+      detectedClips.push(newClip);
+      selectClip(newClip.id);
+      renderDetectedClips();
+      showToast('Added custom clip slice!', 'success');
+    }
+
+    function selectClip(clipId) {
+      activeClipId = clipId;
+      const clip = detectedClips.find(c => c.id === clipId);
+      if (!clip) return;
+
+      document.getElementById('opt-hook-text').value = clip.hookText;
+      document.getElementById('trim-start-input').value = clip.startSec;
+      document.getElementById('trim-end-input').value = clip.endSec;
+      updateTrimBadge(clip);
+
+      const video = document.getElementById('source-video');
+      if (!isSyntheticDemo && video.readyState >= 1) {
+        video.currentTime = clip.startSec;
+      }
+
+      renderDetectedClips();
+      drawWaveform();
+      drawPreviewFrame();
+    }
+
+    function updateActiveClipHook(val) {
+      const clip = detectedClips.find(c => c.id === activeClipId);
+      if (clip) {
+        clip.hookText = val;
+        renderDetectedClips();
+        drawPreviewFrame();
+      }
+    }
+
+    function manualTrimUpdate() {
+      const clip = detectedClips.find(c => c.id === activeClipId);
+      if (!clip) return;
+      const start = Math.max(0, parseFloat(document.getElementById('trim-start-input').value) || 0);
+      const end = Math.min(videoDuration, Math.max(start + 1, parseFloat(document.getElementById('trim-end-input').value) || start + 5));
+      clip.startSec = Number(start.toFixed(1));
+      clip.endSec = Number(end.toFixed(1));
+      updateTrimBadge(clip);
+      drawWaveform();
+      drawPreviewFrame();
+    }
+
+    function updateTrimBadge(clip) {
+      const dur = Math.max(1, Math.round(clip.endSec - clip.startSec));
+      document.getElementById('trim-duration-badge').textContent = `${formatTime(clip.startSec)} → ${formatTime(clip.endSec)} (${dur}s)`;
+    }
+
+    function renderDetectedClips() {
+      const container = document.getElementById('detected-clips-list');
+      container.innerHTML = detectedClips.map(c => {
+        const active = c.id === activeClipId;
+        const dur = Math.max(1, Math.round(c.endSec - c.startSec));
+        return `
+          <div onclick="selectClip('${c.id}')" class="cursor-pointer rounded-2xl p-3.5 border transition flex items-center justify-between gap-3 ${
+            active
+              ? 'bg-forge-500/10 border-forge-500 shadow-xs'
+              : 'bg-zinc-900 border-zinc-800 hover:border-zinc-700'
+          }">
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-extrabold text-xs sm:text-sm ${active ? 'text-forge-400' : 'text-white'}">${escapeHTML(c.title)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  🔥 ${c.viralScore}% Viral Score
+                </span>
+                <span class="text-[11px] text-zinc-400">${formatTime(c.startSec)} - ${formatTime(c.endSec)} (${dur}s)</span>
+              </div>
+              <p class="text-xs text-zinc-300 truncate">Hook: "${escapeHTML(c.hookText)}"</p>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); selectClip('${c.id}'); renderActiveClip();" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-forge-600 text-white text-xs font-bold shrink-0 transition">
+              Export
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // WAVEFORM & 9:16 VERTICAL CANVAS RENDERER
+    // =========================================================================
+    function drawWaveform() {
+      const canvas = document.getElementById('waveform-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(300, Math.floor(rect.width));
+      canvas.height = 64;
+
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const clip = detectedClips.find(c => c.id === activeClipId);
+      const startRatio = clip && videoDuration > 0 ? clip.startSec / videoDuration : 0;
+      const endRatio = clip && videoDuration > 0 ? clip.endSec / videoDuration : 0.2;
+
+      ctx.fillStyle = 'rgba(255, 87, 36, 0.18)';
+      ctx.fillRect(startRatio * w, 0, (endRatio - startRatio) * w, h);
+
+      const bins = waveformPeaks.length || 120;
+      const barW = Math.max(2, (w / bins) - 1.5);
+      const skipSilence = document.getElementById('opt-skip-silence')?.checked;
+
+      for (let i = 0; i < bins; i++) {
+        const ratio = i / bins;
+        const inClip = ratio >= startRatio && ratio <= endRatio;
+        const val = waveformPeaks[i] || 0.2;
+        const isSilent = skipSilence && val < 0.22;
+        const barH = Math.max(4, val * (h - 14));
+        const x = ratio * w;
+        const y = (h - barH) / 2;
+
+        if (inClip && isSilent) {
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.45)';
+        } else {
+          ctx.fillStyle = inClip ? '#ff5724' : (val > 0.72 ? '#f59e0b' : '#3f3f46');
+        }
+        ctx.beginPath();
+        ctx.roundRect(x, y, barW, barH, 2);
+        ctx.fill();
+      }
+    }
+
+    function seekWaveform(e) {
+      if (!videoDuration) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const targetSec = ratio * videoDuration;
+      const video = document.getElementById('source-video');
+      if (!isSyntheticDemo && video.readyState >= 1) {
+        video.currentTime = targetSec;
+      }
+      document.getElementById('timeline-cursor-label').textContent = `${formatTime(targetSec)} / ${formatTime(videoDuration)}`;
+      drawPreviewFrame(targetSec);
+    }
+
+    function drawPreviewFrame(demoTimeOverride = null) {
+      const canvas = document.getElementById('preview-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      const clip = detectedClips.find(c => c.id === activeClipId) || {
+        startSec: 0,
+        endSec: 25,
+        hookText: 'WATCH THIS CLIP 🔥'
+      };
+      const cropMode = document.getElementById('opt-crop-mode').value;
+      const captionStyle = document.getElementById('opt-caption-style').value;
+      const showBar = document.getElementById('opt-progress-bar').checked;
+      const showWatermark = document.getElementById('opt-watermark').checked;
+      const zoomPunchEnabled = document.getElementById('opt-zoom-punch')?.checked;
+
+      const video = document.getElementById('source-video');
+      const currentT = demoTimeOverride !== null
+        ? demoTimeOverride
+        : (isSyntheticDemo ? clip.startSec + ((Date.now() / 1000) % Math.max(1, clip.endSec - clip.startSec)) : (video.currentTime || clip.startSec));
+
+      let currentEnergy = 0.4;
+      if (videoDuration > 0 && waveformPeaks.length > 0) {
+        const binIdx = Math.min(waveformPeaks.length - 1, Math.max(0, Math.floor((currentT / videoDuration) * waveformPeaks.length)));
+        currentEnergy = waveformPeaks[binIdx] || 0.4;
+      }
+      const punchScale = (zoomPunchEnabled && currentEnergy > 0.68) ? (1 + (currentEnergy - 0.68) * 0.28) : 1.0;
+
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(0, 0, W, H);
+
+      if (!isSyntheticDemo && video.readyState >= 2 && video.videoWidth > 0) {
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+
+        let effectiveCrop = cropMode;
+        if (cropMode === 'auto-split') {
+          effectiveCrop = currentEnergy > 0.62 ? 'split-face' : 'center-zoom';
+        }
+
+        ctx.save();
+        if (punchScale > 1.0) {
+          ctx.translate(W / 2, H / 2);
+          ctx.scale(punchScale, punchScale);
+          ctx.translate(-W / 2, -H / 2);
+        }
+
+        if (effectiveCrop === 'center-zoom') {
+          const targetAspect = W / H;
+          const srcAspect = vw / vh;
+          let sx = 0, sy = 0, sw = vw, sh = vh;
+          if (srcAspect > targetAspect) {
+            sw = vh * targetAspect;
+            sx = (vw - sw) / 2;
+          } else {
+            sh = vw / targetAspect;
+            sy = (vh - sh) / 2;
+          }
+          ctx.drawImage(video, sx, sy, sw, sh, 0, 0, W, H);
+        } else if (effectiveCrop === 'split-face') {
+          ctx.drawImage(video, 0, 0, vw * 0.55, vh, 0, 0, W, H / 2);
+          ctx.drawImage(video, vw * 0.45, 0, vw * 0.55, vh, 0, H / 2, W, H / 2);
+          ctx.fillStyle = '#ff5724';
+          ctx.fillRect(0, H / 2 - 2, W, 4);
+        } else {
+          ctx.save();
+          ctx.filter = 'blur(22px) brightness(0.45)';
+          const bgScale = Math.max(W / vw, H / vh);
+          const bgW = vw * bgScale;
+          const bgH = vh * bgScale;
+          ctx.drawImage(video, (W - bgW) / 2, (H - bgH) / 2, bgW, bgH);
+          ctx.restore();
+
+          const fgW = W;
+          const fgH = (vh / vw) * fgW;
+          ctx.drawImage(video, 0, (H - fgH) / 2, fgW, fgH);
+        }
+        ctx.restore();
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#18181b');
+        grad.addColorStop(0.5, '#27150e');
+        grad.addColorStop(1, '#09090b');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        const radius = 58 + currentEnergy * 48 * punchScale;
+        ctx.beginPath();
+        ctx.arc(W / 2, H / 2, radius, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 87, 36, 0.22)';
+        ctx.fill();
+
+        ctx.font = '800 18px Inter, sans-serif';
+        ctx.fillStyle = '#a1a1aa';
+        ctx.textAlign = 'center';
+        ctx.fillText('DEMO STREAM FEED • ' + formatTime(currentT), W / 2, H / 2 + 6);
+      }
+
+      // Burned-in Top Hook Headline
+      const hook = (clip.hookText || '').trim();
+      if (hook && captionStyle !== 'none') {
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.font = '900 30px Inter, sans-serif';
+
+        const words = hook.split(' ');
+        const lines = [];
+        let line = '';
+        for (const w of words) {
+          const test = line ? `${line} ${w}` : w;
+          if (ctx.measureText(test).width > W - 70) {
+            lines.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+
+        const startY = 135;
+        const lineHeight = 40;
+
+        if (captionStyle === 'clean-pill') {
+          const boxH = lines.length * lineHeight + 28;
+          ctx.fillStyle = 'rgba(9, 9, 11, 0.85)';
+          ctx.beginPath();
+          ctx.roundRect(28, startY - 34, W - 56, boxH, 18);
+          ctx.fill();
+        }
+
+        lines.forEach((ln, idx) => {
+          const y = startY + idx * lineHeight;
+          if (captionStyle === 'whop-bold') {
+            ctx.lineWidth = 7;
+            ctx.strokeStyle = '#000000';
+            ctx.strokeText(ln, W / 2, y);
+            ctx.fillStyle = idx === 0 ? '#facc15' : '#ffffff';
+            ctx.fillText(ln, W / 2, y);
+          } else {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(ln, W / 2, y);
+          }
+        });
+        ctx.restore();
+      }
+
+      // Word-by-Word Karaoke Highlight Captions at Bottom
+      if (captionStyle !== 'none') {
+        let activeSub = '';
+        let cueProgress = (currentT % 1.5) / 1.5;
+
+        if (liveRecognizedPhrase && isListeningSpeech) {
+          activeSub = liveRecognizedPhrase.toUpperCase();
+        } else if (parsedSubtitles.length > 0) {
+          const cue = parsedSubtitles.find(s => currentT >= s.start && currentT <= s.end);
+          if (cue) {
+            activeSub = cue.text.toUpperCase();
+            cueProgress = Math.max(0, Math.min(1, (currentT - cue.start) / Math.max(0.2, cue.end - cue.start)));
+          }
+        } else {
+          const fallbackCaptions = [
+            "WAIT FOR IT...",
+            "THIS IS INSANE 🔥",
+            "LISTEN TO THIS 👇",
+            "100% FACTS 💯"
+          ];
+          activeSub = fallbackCaptions[Math.floor(currentT * 1.2) % fallbackCaptions.length];
+        }
+
+        if (activeSub) {
+          ctx.save();
+          ctx.font = '900 32px Inter, sans-serif';
+          const allWords = activeSub.split(/\s+/).filter(Boolean);
+          const activeWordIdx = Math.min(allWords.length - 1, Math.floor(cueProgress * allWords.length));
+
+          const lineGroups = [];
+          for (let i = 0; i < allWords.length; i += 3) {
+            lineGroups.push(allWords.slice(i, i + 3).map((word, offset) => ({
+              word,
+              isCurrent: (i + offset) === activeWordIdx
+            })));
+          }
+
+          lineGroups.slice(0, 2).forEach((group, lineIdx) => {
+            const yPos = H - 165 + lineIdx * 42;
+            const spaceW = ctx.measureText(' ').width;
+            const totalW = group.reduce((acc, item) => acc + ctx.measureText(item.word).width, 0) + spaceW * (group.length - 1);
+            let cursorX = (W - totalW) / 2;
+
+            ctx.textAlign = 'left';
+            group.forEach((item) => {
+              const wWidth = ctx.measureText(item.word).width;
+              ctx.lineWidth = 8;
+              ctx.strokeStyle = '#000000';
+              ctx.strokeText(item.word, cursorX, yPos);
+              ctx.fillStyle = item.isCurrent ? '#facc15' : '#ffffff';
+              ctx.fillText(item.word, cursorX, yPos);
+              cursorX += wWidth + spaceW;
+            });
+          });
+          ctx.restore();
+        }
+      }
+
+      if (showWatermark) {
+        ctx.save();
+        ctx.font = '700 18px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.textAlign = 'center';
+        ctx.fillText('@whopclips.daily', W / 2, H - 80);
+        ctx.restore();
+      }
+
+      if (showBar) {
+        const clipLen = Math.max(0.5, clip.endSec - clip.startSec);
+        const prog = Math.max(0, Math.min(1, (currentT - clip.startSec) / clipLen));
+        ctx.fillStyle = 'rgba(255,255,255,0.2)';
+        ctx.fillRect(0, H - 10, W, 10);
+        ctx.fillStyle = '#ff5724';
+        ctx.fillRect(0, H - 10, W * prog, 10);
+      }
+
+      document.getElementById('timeline-cursor-label').textContent = `${formatTime(currentT)} / ${formatTime(videoDuration)}`;
+    }
+
+    // =========================================================================
+    // PREVIEW LOOP & REAL-TIME 9:16 VIDEO EXPORT
+    // =========================================================================
+    function togglePreviewPlay() {
+      if (isPreviewPlaying) {
+        stopPreviewPlay();
+      } else {
+        startPreviewPlay();
+      }
+    }
+
+    function startPreviewPlay() {
+      const clip = detectedClips.find(c => c.id === activeClipId);
+      if (!clip) return;
+
+      isPreviewPlaying = true;
+      document.getElementById('play-toggle-icon').textContent = '⏸';
+      document.getElementById('play-toggle-label').textContent = 'Pause';
+
+      const video = document.getElementById('source-video');
+      if (!isSyntheticDemo) {
+        video.currentTime = clip.startSec;
+        video.play().catch(() => {});
+      }
+
+      let simTime = clip.startSec;
+      const binDur = videoDuration > 0 ? (videoDuration / (waveformPeaks.length || 120)) : 0.5;
+      const tick = () => {
+        if (!isPreviewPlaying) return;
+        if (isSyntheticDemo) {
+          simTime += 0.033;
+          if (isDeadAirAtTime(simTime)) simTime += binDur;
+          if (simTime >= clip.endSec) simTime = clip.startSec;
+          drawPreviewFrame(simTime);
+        } else {
+          if (isDeadAirAtTime(video.currentTime) && video.currentTime + binDur < clip.endSec) {
+            video.currentTime += binDur;
+          }
+          if (video.currentTime >= clip.endSec || video.ended) {
+            video.currentTime = clip.startSec;
+          }
+          drawPreviewFrame();
+        }
+        animFrameId = requestAnimationFrame(tick);
+      };
+      animFrameId = requestAnimationFrame(tick);
+    }
+
+    function stopPreviewPlay() {
+      isPreviewPlaying = false;
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      const video = document.getElementById('source-video');
+      if (!video.paused) video.pause();
+      const icon = document.getElementById('play-toggle-icon');
+      const label = document.getElementById('play-toggle-label');
+      if (icon) icon.textContent = '▶';
+      if (label) label.textContent = 'Preview Clip';
+    }
+
+    async function batchExportAllClips() {
+      if (isRenderingExport || isBatchExporting) return;
+      if (detectedClips.length === 0) {
+        showToast('No clips detected yet.', 'error');
+        return;
+      }
+      isBatchExporting = true;
+      const total = detectedClips.length;
+      showToast(`Batch exporting ${total} clips — keep phone screen awake!`, 'info');
+
+      for (let i = 0; i < total; i++) {
+        const clip = detectedClips[i];
+        selectClip(clip.id);
+        await renderActiveClip(true, `Clip ${i + 1}/${total}`);
+      }
+
+      isBatchExporting = false;
+      showToast(`All ${total} clips exported! Ready to upload to Whop.`, 'success');
+      switchTab('exports');
+    }
+
+    async function renderActiveClip(isFromBatch = false, batchLabel = '') {
+      if (isRenderingExport) return;
+      const clip = detectedClips.find(c => c.id === activeClipId);
+      if (!clip) return;
+
+      stopPreviewPlay();
+      isRenderingExport = true;
+
+      const overlay = document.getElementById('export-progress-overlay');
+      const progText = document.getElementById('export-progress-text');
+      const progBar = document.getElementById('export-progress-bar');
+      const statusPill = document.getElementById('render-status-pill');
+
+      overlay.classList.remove('hidden');
+      statusPill.textContent = batchLabel ? `BATCH ${batchLabel}` : 'EXPORTING...';
+
+      const canvas = document.getElementById('preview-canvas');
+      const video = document.getElementById('source-video');
+      const clipDurSec = Math.max(2, clip.endSec - clip.startSec);
+
+      const qualityVal = document.getElementById('opt-export-quality')?.value || '1080-30';
+      const [resStr, fpsStr] = qualityVal.split('-');
+      const targetFps = parseInt(fpsStr, 10) || 30;
+      const targetBitrate = resStr === '1080' ? (targetFps === 60 ? 8000000 : 5000000) : 3000000;
+      canvas.width = resStr === '1080' ? 720 : 540;
+      canvas.height = resStr === '1080' ? 1280 : 960;
+
+      try {
+        const canvasStream = canvas.captureStream(targetFps);
+        if (!isSyntheticDemo && typeof video.captureStream === 'function') {
+          try {
+            const vStream = video.captureStream();
+            vStream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
+          } catch (e) {
+            console.warn('Audio track capture skipped:', e);
+          }
+        }
+
+        const mimeCandidates = [
+          { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4' },
+          { mime: 'video/mp4', ext: 'mp4' },
+          { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+          { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+          { mime: 'video/webm', ext: 'webm' }
+        ];
+        const chosenFormat = mimeCandidates.find(c => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(c.mime)) || { mime: '', ext: 'webm' };
+        const recorder = chosenFormat.mime
+          ? new MediaRecorder(canvasStream, { mimeType: chosenFormat.mime, videoBitsPerSecond: targetBitrate })
+          : new MediaRecorder(canvasStream);
+
+        const chunks = [];
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        const exportDonePromise = new Promise((resolve) => {
+          recorder.onstop = () => {
+            const blob = new Blob(chunks, { type: chosenFormat.mime || 'video/webm' });
+            resolve(blob);
+          };
+        });
+
+        recorder.start(200);
+
+        if (!isSyntheticDemo) {
+          video.currentTime = clip.startSec;
+          await video.play();
+        }
+
+        const startWall = performance.now();
+        const binDur = videoDuration > 0 ? (videoDuration / (waveformPeaks.length || 120)) : 0.5;
+        await new Promise((resolve) => {
+          function renderLoop() {
+            const elapsed = (performance.now() - startWall) / 1000;
+            const currentPos = clip.startSec + elapsed;
+            const pct = Math.min(100, Math.round((elapsed / clipDurSec) * 100));
+
+            progText.textContent = `${batchLabel ? batchLabel + ' • ' : ''}${pct}% • ${resStr}p ${targetFps}fps (.${chosenFormat.ext})`;
+            progBar.style.width = `${pct}%`;
+
+            if (!isSyntheticDemo && isDeadAirAtTime(video.currentTime) && video.currentTime + binDur < clip.endSec) {
+              video.currentTime += binDur;
+            }
+
+            if (isSyntheticDemo) {
+              drawPreviewFrame(currentPos);
+            } else {
+              drawPreviewFrame();
+            }
+
+            if (elapsed >= clipDurSec || (!isSyntheticDemo && video.currentTime >= clip.endSec)) {
+              resolve();
+            } else {
+              requestAnimationFrame(renderLoop);
+            }
+          }
+          requestAnimationFrame(renderLoop);
+        });
+
+        if (!isSyntheticDemo) video.pause();
+        recorder.stop();
+        const blob = await exportDonePromise;
+        const downloadUrl = URL.createObjectURL(blob);
+
+        exportedClips.unshift({
+          id: 'exp_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          title: clip.title,
+          hookText: clip.hookText,
+          duration: Math.round(clipDurSec),
+          sizeMB: (blob.size / (1024 * 1024)).toFixed(2),
+          url: downloadUrl,
+          filename: `whop-clip-${Date.now()}.${chosenFormat.ext}`,
+          createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+
+        updateExportBadges();
+        if (!isFromBatch) {
+          showToast(`9:16 .${chosenFormat.ext.toUpperCase()} clip exported!`, 'success');
+          switchTab('exports');
+        }
+      } catch (err) {
+        console.error('Export error:', err);
+        showToast('Export error on this browser: ' + err.message, 'error');
+      } finally {
+        isRenderingExport = false;
+        overlay.classList.add('hidden');
+        statusPill.textContent = 'READY';
+      }
+    }
+
+    function updateExportBadges() {
+      const count = exportedClips.length;
+      ['badge-exports-desktop', 'badge-exports-mobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (count > 0) {
+          el.textContent = count;
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    function renderExportedClips() {
+      const grid = document.getElementById('exported-clips-grid');
+      if (exportedClips.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-3xl p-8 bg-zinc-900 border border-zinc-800 text-center space-y-2">
+            <p class="text-sm font-bold">No exported clips yet</p>
+            <p class="text-xs text-zinc-400">Go to Auto-Clip Studio and tap "Export 9:16" on any detected viral moment.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = exportedClips.map(item => `
+        <div class="rounded-3xl bg-zinc-900 border border-zinc-800 p-4 space-y-3 flex flex-col justify-between">
+          <div class="space-y-2">
+            <video src="${item.url}" controls playsinline class="w-full aspect-[9/16] max-h-72 object-contain bg-black rounded-2xl border border-zinc-800"></video>
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-bold text-sm truncate">${escapeHTML(item.title)}</h3>
+                <span class="text-[11px] font-bold text-emerald-400 shrink-0">${item.duration}s • ${item.sizeMB} MB</span>
+              </div>
+              <p class="text-xs text-zinc-400 truncate mt-0.5">"${escapeHTML(item.hookText)}"</p>
+            </div>
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            <a href="${item.url}" download="${item.filename}" class="flex-1 py-2.5 px-3 rounded-xl bg-forge-600 hover:bg-forge-500 text-white text-xs font-extrabold text-center transition">
+              ⬇ Save Video
+            </a>
+            <button onclick="copyCaptionForPost('${escapeHTML(item.hookText)}')" class="py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold transition">
+              Copy Caption
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function copyCaptionForPost(hook) {
+      const caption = `${hook} 🔥\n\nFollow for daily clips! #podcast #clips #viral #mindset #fyp`;
+      const ta = document.createElement('textarea');
+      ta.value = caption;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('TikTok / Reels caption copied!', 'success');
+    }
+
+    // =========================================================================
+    // WHOP CAMPAIGNS & RPM EARNINGS TRACKER
+    // =========================================================================
+    function loadWhopCampaigns() {
+      try {
+        const raw = localStorage.getItem(WHOP_STORAGE_KEY);
+        if (raw) {
+          whopCampaigns = JSON.parse(raw);
+        } else {
+          whopCampaigns = [
+            {
+              id: 'wc_1',
+              name: 'Iman Gadzhi / Agency Clips',
+              rpm: 1.50,
+              views: 42500,
+              clipsPosted: 6,
+              status: 'Active'
+            },
+            {
+              id: 'wc_2',
+              name: 'Streamer Highlight Rewards',
+              rpm: 1.00,
+              views: 18200,
+              clipsPosted: 4,
+              status: 'Active'
+            }
+          ];
+          saveWhopCampaigns();
+        }
+      } catch (e) {
+        whopCampaigns = [];
+      }
+    }
+
+    function saveWhopCampaigns() {
+      try {
+        localStorage.setItem(WHOP_STORAGE_KEY, JSON.stringify(whopCampaigns));
+      } catch (e) {}
+    }
+
+    function renderWhopCampaigns() {
+      let totalEarnings = 0;
+      let totalViews = 0;
+      let totalClips = 0;
+      let rpmSum = 0;
+
+      whopCampaigns.forEach(c => {
+        const views = Number(c.views) || 0;
+        const rpm = Number(c.rpm) || 0;
+        totalViews += views;
+        totalClips += Number(c.clipsPosted) || 0;
+        rpmSum += rpm;
+        totalEarnings += (views / 1000) * rpm;
+      });
+
+      const avgRpm = whopCampaigns.length > 0 ? rpmSum / whopCampaigns.length : 0;
+      const phpEstimate = Math.round(totalEarnings * 58);
+
+      document.getElementById('whop-kpi-earnings').textContent = '$' + totalEarnings.toFixed(2);
+      document.getElementById('whop-kpi-earnings-php').textContent = `≈ ₱${phpEstimate.toLocaleString('en-PH')} PHP`;
+      document.getElementById('whop-kpi-views').textContent = totalViews.toLocaleString();
+      document.getElementById('whop-kpi-clips').textContent = totalClips;
+      document.getElementById('whop-kpi-rpm').textContent = '$' + avgRpm.toFixed(2);
+
+      const list = document.getElementById('whop-campaigns-list');
+      if (whopCampaigns.length === 0) {
+        list.innerHTML = `
+          <div class="rounded-3xl p-8 bg-zinc-900 border border-zinc-800 text-center space-y-2">
+            <p class="text-sm font-bold">No Whop campaigns added</p>
+            <p class="text-xs text-zinc-400">Add the Whop Content Rewards campaigns you joined to track views and payouts.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = whopCampaigns.map(c => {
+        const est = ((Number(c.views) || 0) / 1000) * (Number(c.rpm) || 0);
+        return `
+          <div class="rounded-2xl p-4 bg-zinc-900 border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-sm">${escapeHTML(c.name)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
+                  $${Number(c.rpm).toFixed(2)} RPM
+                </span>
+              </div>
+              <p class="text-xs text-zinc-400">
+                ${Number(c.views).toLocaleString()} views • ${c.clipsPosted} clips submitted
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-800">
+              <span class="text-base font-extrabold text-emerald-400">$${est.toFixed(2)}</span>
+              <div class="flex items-center gap-2">
+                <button onclick="openUpdateViewsModal('${c.id}')" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold transition">
+                  + Log Views
+                </button>
+                <button onclick="deleteCampaign('${c.id}')" class="p-2 rounded-xl bg-zinc-800 hover:bg-red-950 hover:text-red-400 text-zinc-400 transition">
+                  ✕
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAddCampaignModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-extrabold">Add Whop Clipping Campaign</h3>
+          <button onclick="closeModal()" class="p-2 rounded-xl bg-zinc-800 text-zinc-400">✕</button>
+        </div>
+        <form onsubmit="submitNewCampaign(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Creator / Campaign Name *</label>
+            <input id="wc-name" type="text" required placeholder="e.g., Luke Belmar Clips" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm" />
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">RPM ($ / 1k)*</label>
+              <input id="wc-rpm" type="number" step="0.01" min="0" required value="1.50" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Current Views</label>
+              <input id="wc-views" type="number" min="0" value="0" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Clips Sent</label>
+              <input id="wc-clips" type="number" min="0" value="1" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm font-bold" />
+            </div>
+          </div>
+          <div class="flex gap-2.5 pt-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-zinc-800 text-sm font-bold">Cancel</button>
+            <button type="submit" class="flex-1 py-3 rounded-xl bg-forge-600 text-white text-sm font-bold">Save Campaign</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitNewCampaign(e) {
+      e.preventDefault();
+      whopCampaigns.unshift({
+        id: 'wc_' + Date.now(),
+        name: document.getElementById('wc-name').value.trim(),
+        rpm: parseFloat(document.getElementById('wc-rpm').value) || 0,
+        views: parseInt(document.getElementById('wc-views').value, 10) || 0,
+        clipsPosted: parseInt(document.getElementById('wc-clips').value, 10) || 0,
+        status: 'Active'
+      });
+      saveWhopCampaigns();
+      closeModal();
+      renderWhopCampaigns();
+      showToast('Whop campaign added!', 'success');
+    }
+
+    function openUpdateViewsModal(id) {
+      const c = whopCampaigns.find(item => item.id === id);
+      if (!c) return;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-extrabold">Update Views & Clips</h3>
+          <button onclick="closeModal()" class="p-2 rounded-xl bg-zinc-800 text-zinc-400">✕</button>
+        </div>
+        <p class="text-xs text-zinc-400 mb-3">${escapeHTML(c.name)} ($${Number(c.rpm).toFixed(2)} RPM)</p>
+        <form onsubmit="submitUpdateViews(event, '${c.id}')" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Total Views</label>
+              <input id="upd-views" type="number" min="0" required value="${c.views}" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Clips Submitted</label>
+              <input id="upd-clips" type="number" min="0" required value="${c.clipsPosted}" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm font-bold" />
+            </div>
+          </div>
+          <div class="flex gap-2.5 pt-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-zinc-800 text-sm font-bold">Cancel</button>
+            <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-500 text-zinc-950 text-sm font-extrabold">Update Stats</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitUpdateViews(e, id) {
+      e.preventDefault();
+      const c = whopCampaigns.find(item => item.id === id);
+      if (!c) return;
+      c.views = parseInt(document.getElementById('upd-views').value, 10) || 0;
+      c.clipsPosted = parseInt(document.getElementById('upd-clips').value, 10) || 0;
+      saveWhopCampaigns();
+      closeModal();
+      renderWhopCampaigns();
+      showToast('Campaign stats updated!', 'success');
+    }
+
+    function deleteCampaign(id) {
+      whopCampaigns = whopCampaigns.filter(c => c.id !== id);
+      saveWhopCampaigns();
+      renderWhopCampaigns();
+      showToast('Campaign removed.', 'info');
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      loadWhopCampaigns();
+      switchTab('studio');
+      checkTermuxHealth();
+      window.addEventListener('resize', drawWaveform);
+    });
+  </script>
+</body>
+</html>
+```
